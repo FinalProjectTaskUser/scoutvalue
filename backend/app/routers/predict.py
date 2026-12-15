@@ -10,7 +10,7 @@ from ..db import get_db
 from ..deps import get_ml
 from ..errors import MODEL_UNAVAILABLE, ApiError, fmt_num
 from ..models import League
-from ..schemas import PlayerInput, PredictResponse, compute_status
+from ..schemas import PlayerInput, PredictResponse, compute_status, outside_interval
 from ..services.ml_service import MLService, ModelInputError, ModelUnavailable
 
 router = APIRouter(tags=["prediction"])
@@ -65,12 +65,14 @@ def predict(inp: PlayerInput, db: Session = Depends(get_db), ml: MLService = Dep
     try:
         predicted = ml.predict(features, use_history=use_history)
         explanation = ml.explain(features, top_k=10, use_history=use_history)
+        interval = ml.interval(predicted, features, use_history=use_history) or {}
     except ModelUnavailable:
         raise ApiError(503, MODEL_UNAVAILABLE) from None
     except ModelInputError as exc:
         raise ApiError(422, str(exc)) from None
 
     diff_pct, status = compute_status(predicted, inp.market_value_eur)
+    low, high = interval.get("low_eur"), interval.get("high_eur")
     return {
         "predicted_value_eur": round(predicted, 2),
         "model_variant": "full" if use_history else "stats_only",
@@ -78,5 +80,9 @@ def predict(inp: PlayerInput, db: Session = Depends(get_db), ml: MLService = Dep
         "market_value_eur": inp.market_value_eur,
         "diff_pct": None if diff_pct is None else round(diff_pct, 2),
         "status": status,
+        "predicted_low_eur": None if low is None else round(low, 2),
+        "predicted_high_eur": None if high is None else round(high, 2),
+        "interval_level": interval.get("level"),
+        "outside_interval": outside_interval(inp.market_value_eur, low, high),
         "explanation": explanation,
     }

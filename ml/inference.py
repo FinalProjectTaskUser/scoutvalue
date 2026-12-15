@@ -8,6 +8,12 @@ Inference API used by the backend (contract: PLAN.md "ML API").
     m.explain(row, top_k=10, player_id=None)
                              -> {"base_value_eur", "predicted_value_eur", "contributions": [...]}
     find_similar(player_id, k=5, same_position=True) -> [{"player_id", "similarity"}]
+    m.interval(pred_eur, position, age=…, minutes=…)      -> {"low_eur", "high_eur", "level", "group"} | None
+    interval(pred_eur, position, variant="full")          (module-level shortcut)
+
+Prediction intervals come from ml/artifacts/intervals.json, built by the post-training
+step `python -m ml.intervals` (Mondrian split-conformal on out-of-fold residuals, see
+ml/intervals.py).  If the file is missing the interval helpers return None.
 
 Which model explains a stored player?  predictions.parquet lists an OUT-OF-FOLD
 prediction for every training player (>= 300 minutes): it comes from the one of the 5
@@ -31,6 +37,7 @@ import pandas as pd
 
 from ml import config as C
 from ml import explain as E
+from ml import intervals as I
 from ml import similarity as S
 
 MSG = {
@@ -75,6 +82,11 @@ class ValuationModel:
         self._folds_path = self.artifacts_dir / f"model_{variant}_folds.joblib"
         self._folds: dict | None = None
         self._fold_explainers: dict[int, object] = {}
+        # conformal prediction intervals (ml/intervals.py); None if not built yet
+        spec = I.load_spec(self.artifacts_dir)
+        variant_spec = (spec or {}).get("variants", {}).get(variant)
+        self.interval_spec: dict | None = variant_spec["spec"] if variant_spec else None
+        self.interval_summary: dict | None = I.summary(spec)
 
     # ------------------------------------------------------------------ utils
     def validate(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -152,12 +164,59 @@ class ValuationModel:
         out["fold"] = fold
         return out
 
+    # --------------------------------------------------------------- interval
+    def interval(self, pred_eur: float, position: str | None, *, age: float | None = None,
+                 minutes: float | None = None, low_minutes: bool | None = None,
+                 level: float = I.DEFAULT_LEVEL) -> dict | None:
+        """Conformal prediction interval of one prediction of this variant:
+        {"low_eur", "high_eur", "level", "group"}, or None if intervals.json is missing.
+
+        `minutes` (or `low_minutes`) selects the low-minute stratum (< 300 min: wider
+        interval); `age` the age band of the position."""
+        if self.interval_spec is None or pred_eur is None or not np.isfinite(pred_eur):
+            return None
+        if low_minutes is None:
+            low_minutes = minutes is not None and np.isfinite(minutes) and minutes < C.MIN_MINUTES_TRAIN
+        age = None if age is None or not np.isfinite(age) else float(age)
+        return I.interval_from_spec(self.interval_spec, float(pred_eur), position, age=age,
+                                    low_minutes=bool(low_minutes), level=level)
+
+    def predict_interval(self, df: pd.DataFrame, level: float = I.DEFAULT_LEVEL) -> pd.DataFrame:
+        """predict() plus the interval bounds: columns predicted_value_eur, low_eur, high_eur."""
+        X = self.validate(df)
+        pred = self.predict(X)
+        rows = []
+        for p, r in zip(pred, X.to_dict("records")):
+            iv = self.interval(p, r.get("position"), age=r.get("age"), minutes=r.get("minutes"), level=level)
+            rows.append({"predicted_value_eur": p, "low_eur": iv and iv["low_eur"],
+                         "high_eur": iv and iv["high_eur"]})
+        return pd.DataFrame(rows, index=X.index)
+
     def warm_up(self) -> None:
         """Load the fold models and build every SHAP explainer now (backend start-up)."""
         self._ensure_explainer()
         for fold in range(len(self._load_folds()["pipelines"])):
             pid = next(p for p, f in self._folds["fold_by_player"].items() if f == fold)
             self._model_for(pid)
+
+
+# ---------------------------------------------------------------- intervals
+@lru_cache(maxsize=4)
+def _interval_spec(artifacts_dir: str, variant: str) -> dict | None:
+    spec = I.load_spec(artifacts_dir)
+    v = (spec or {}).get("variants", {}).get(variant)
+    return v["spec"] if v else None
+
+
+def interval(pred_eur: float, position: str | None, variant: str = "full", level: float = I.DEFAULT_LEVEL,
+             *, age: float | None = None, minutes: float | None = None,
+             artifacts_dir: str | Path | None = None) -> dict | None:
+    """Conformal interval {"low_eur", "high_eur", "level", "group"} without loading a model."""
+    spec = _interval_spec(str(artifacts_dir or C.ARTIFACTS_DIR), variant)
+    if spec is None:
+        return None
+    low_minutes = minutes is not None and minutes < C.MIN_MINUTES_TRAIN
+    return I.interval_from_spec(spec, pred_eur, position, age=age, low_minutes=low_minutes, level=level)
 
 
 # ---------------------------------------------------------------- similarity

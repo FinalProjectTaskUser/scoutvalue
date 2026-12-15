@@ -41,6 +41,8 @@ class ValuationModelProtocol(Protocol):
 
     def explain(self, row: pd.DataFrame, top_k: int = 10, player_id: int | None = None) -> dict: ...
 
+    # optional: def interval(pred_eur, position, *, age=None, minutes=None) -> dict | None
+
 
 SimilarFn = Callable[..., list[dict[str, Any]]]
 
@@ -217,6 +219,31 @@ class MLService:
         if player_id is not None:
             kwargs["player_id"] = player_id
         return _clean(self._call(lambda: model.explain(self._frame(model, features), **kwargs)))
+
+    def interval(self, predicted_eur: float, features: dict[str, Any],
+                 use_history: bool = True) -> dict[str, Any] | None:
+        """Conformal prediction interval {"low_eur", "high_eur", "level", ...} of a calculator
+        prediction (ml/intervals.py), or None if the model has no intervals."""
+        model = self._pick(use_history)
+        fn = getattr(model, "interval", None)
+        if fn is None:
+            return None
+
+        def num(key: str) -> float | None:
+            v = features.get(key)
+            return None if v is None else float(v)
+
+        try:
+            return _clean(fn(predicted_eur, features.get("position"), age=num("age"),
+                             minutes=num("minutes")))
+        except Exception as exc:  # noqa: BLE001 - the range is optional, the estimate is not
+            log.warning("interval() failed: %s", exc)
+            return None
+
+    @property
+    def interval_summary(self) -> dict[str, Any] | None:
+        """Method + measured coverage of the intervals (GET /meta, About page)."""
+        return _clean(getattr(self.model, "interval_summary", None))
 
     def similar(self, player_id: int, k: int = 5, same_position: bool = True) -> list[dict[str, Any]]:
         if self.similar_fn is None:

@@ -1,6 +1,6 @@
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ValuationPoint } from "../api/types";
-import { dateKa, dateKaLong, money, niceTicks } from "../lib/format";
+import { dateKa, dateKaLong, levelPct, money, moneyRange, niceTicks } from "../lib/format";
 import { useChartColors } from "../lib/theme";
 
 function Tip({ active, payload }: { active?: boolean; payload?: { payload: ValuationPoint }[] }) {
@@ -14,10 +14,21 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Valua
   );
 }
 
-export function HistoryChart({ data, predicted }: { data: ValuationPoint[]; predicted?: number }) {
+export function HistoryChart({
+  data,
+  predicted,
+  range,
+  level,
+}: {
+  data: ValuationPoint[];
+  predicted?: number;
+  /** prediction interval of the model estimate, drawn as a band around the dashed line */
+  range?: [number, number];
+  level?: number | null;
+}) {
   const c = useChartColors();
   const sorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
-  const max = Math.max(...sorted.map((d) => d.value_eur), predicted ?? 0);
+  const max = Math.max(...sorted.map((d) => d.value_eur), predicted ?? 0, range?.[1] ?? 0);
   const ticks = niceTicks(0, max * 1.05, 5);
   return (
     <div className="h-[260px]" role="img" aria-label={`საბაზრო ღირებულების ისტორია, ${sorted.length} შეფასება`}>
@@ -35,6 +46,17 @@ export function HistoryChart({ data, predicted }: { data: ValuationPoint[]; pred
             domain={[0, ticks[ticks.length - 1]]}
           />
           <Tooltip content={<Tip />} cursor={{ stroke: c.ref, strokeWidth: 1 }} />
+          {predicted !== undefined && range && (
+            <ReferenceArea
+              y1={range[0]}
+              y2={range[1]}
+              fill={c.band}
+              fillOpacity={c.bandOpacity}
+              stroke="none"
+              ifOverflow="extendDomain"
+              label={{ value: `${levelPct(level)}: ${moneyRange(range[0], range[1])}`, position: "insideBottomRight", fill: c.muted, fontSize: 11.5 }}
+            />
+          )}
           {predicted !== undefined && (
             <ReferenceLine
               y={predicted}

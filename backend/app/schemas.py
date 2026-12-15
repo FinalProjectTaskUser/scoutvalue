@@ -50,6 +50,14 @@ UNDERVALUED_THRESHOLD = 20.0
 OVERVALUED_THRESHOLD = -20.0
 
 
+def outside_interval(actual: float | None, low: float | None, high: float | None) -> bool | None:
+    """True if the actual value lies outside the model's prediction interval (a stronger
+    signal than the ±20 % status rule); None when the interval or the actual is unknown."""
+    if actual is None or low is None or high is None:
+        return None
+    return bool(actual < low or actual > high)
+
+
 def compute_status(predicted: float, actual: float | None) -> tuple[float | None, str | None]:
     """Return (diff_pct, status) for a predicted vs actual market value."""
     if actual is None or actual <= 0:
@@ -79,6 +87,15 @@ class PlayerSummary(BaseModel):
     image_url: str | None = None
     low_minutes: bool | None = Field(
         None, description="< 300 minutes this season: not used for training, less reliable estimate")
+    predicted_low_eur: float | None = Field(
+        None, description="lower bound of the conformal prediction interval (interval_level)")
+    predicted_high_eur: float | None = Field(
+        None, description="upper bound of the conformal prediction interval (interval_level)")
+    interval_level: float | None = Field(
+        None, description="nominal coverage of the interval, 0.8 = the actual value falls inside "
+                          "in ~8 of 10 cases (measured by cross-validation)")
+    outside_interval: bool | None = Field(
+        None, description="actual value outside the interval: stronger signal than the ±20 % status")
 
 
 class PlayerPage(BaseModel):
@@ -162,6 +179,9 @@ class PlayerExplanation(Explanation):
     listed_predicted_value_eur: float | None = Field(
         None, description="value shown in tables (predictions table); equals predicted_value_eur")
     prediction_type: str | None = None
+    predicted_low_eur: float | None = None
+    predicted_high_eur: float | None = None
+    interval_level: float | None = None
 
 
 class RadarPoint(BaseModel):
@@ -199,6 +219,8 @@ class MetaResponse(BaseModel):
     league_strengths: list[dict[str, Any]] = Field(
         default_factory=list, description="league_strength of every training league (calculator)")
     metrics: dict[str, Any]
+    intervals: dict[str, Any] | None = Field(
+        None, description="prediction-interval method and measured coverage (ml/intervals.py)")
 
 
 class HealthResponse(BaseModel):
@@ -214,6 +236,11 @@ class PredictResponse(BaseModel):
     market_value_eur: float | None = None
     diff_pct: float | None = None
     status: str | None = None
+    predicted_low_eur: float | None = Field(None, description="interval lower bound, EUR")
+    predicted_high_eur: float | None = Field(None, description="interval upper bound, EUR")
+    interval_level: float | None = Field(None, description="nominal coverage, e.g. 0.8")
+    outside_interval: bool | None = Field(
+        None, description="market_value_eur given and outside the interval")
     explanation: Explanation | None = None
 
 

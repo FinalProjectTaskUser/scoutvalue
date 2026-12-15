@@ -53,7 +53,9 @@ UNDERVALUED_VALUE_MIN_DEFAULT = 500_000
 
 
 @router.get("/undervalued", response_model=list[PlayerSummary],
-            summary="ნაკლებად შეფასებული ფეხბურთელები (diff_pct კლებადობით)")
+            summary="ნაკლებად შეფასებული ფეხბურთელები (diff_pct კლებადობით)",
+            description="status = undervalued (±20 % rule, Assignment 2). With strong_only=true only "
+                        "players whose actual value is below the 80 % prediction interval.")
 def undervalued(
     position: Position | None = None,
     age_max: float | None = Query(None, ge=15, le=45),
@@ -63,6 +65,9 @@ def undervalued(
     include_low_minutes: bool = Query(
         False, description="ჩართე < 300 წუთის მქონე ფეხბურთელებიც (შეფასება ნაკლებად სანდოა)"),
     league_id: str | None = Query(None, max_length=16),
+    strong_only: bool = Query(
+        False, description="მხოლოდ ძლიერი სიგნალი: ფაქტობრივი ღირებულება 80%-იანი "
+                           "სანდოობის დიაპაზონის ქვედა ზღვარზე დაბალია"),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
 ):
@@ -70,5 +75,5 @@ def undervalued(
         raise ApiError(422, "მინიმალური ღირებულება ვერ იქნება მაქსიმალურ ბიუჯეტზე მეტი", "value_min")
     filters = {"position": position, "age_max": age_max, "value_min": value_min or None,
                "value_max": budget_max, "league_id": league_id, "status": "undervalued",
-               "exclude_low_minutes": not include_low_minutes}
+               "exclude_low_minutes": not include_low_minutes, "below_interval": strong_only}
     return repo.list_players(db, filters, sort="diff_pct", order="desc", page=1, page_size=limit)

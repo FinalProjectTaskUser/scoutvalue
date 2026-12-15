@@ -8,6 +8,10 @@ Inputs (see PLAN.md):
     players_features.parquet   one row per player (latest season snapshot)
     predictions.parquet        player_id, predicted_value_eur, diff_pct, status
     valuation_history.parquet  player_id, date, value_eur   (optional)
+    intervals.parquet          player_id, predicted_value_eur, pred_low_eur, pred_high_eur, level
+                               (optional, written by `python -m ml.intervals`; rows whose
+                               predicted_value_eur differs from predictions.parquet are stale
+                               and are loaded without an interval)
 
 On PostgreSQL the rows are streamed with COPY (≈20k players + several 100k
 valuations load in a few seconds); other dialects (SQLite in tests) fall back to
@@ -125,6 +129,7 @@ def build_frames(data_dir: Path, model_name: str | None = None) -> dict[str, pd.
         preds["diff_pct"], preds["status"] = zip(*res) if res else ([], [])
     if "model_name" not in preds:
         preds["model_name"] = model_name
+    preds = _attach_intervals(preds, data_dir / "intervals.parquet")
 
     hist_path = data_dir / "valuation_history.parquet"
     if hist_path.exists():
@@ -142,6 +147,31 @@ def build_frames(data_dir: Path, model_name: str | None = None) -> dict[str, pd.
 
     return {"leagues": leagues, "clubs": clubs, "players": players, "player_stats": stats,
             "predictions": preds, "valuations": hist}
+
+
+def _attach_intervals(preds: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Add pred_low_eur / pred_high_eur / interval_level from intervals.parquet (if present).
+
+    The intervals are built for one specific set of predictions; after retraining they are
+    stale until `python -m ml.intervals` is re-run.  A stale row (its predicted value differs
+    from predictions.parquet) gets NULL instead of a wrong range."""
+    preds = preds.drop(columns=["pred_low_eur", "pred_high_eur", "interval_level"], errors="ignore")
+    if not path.exists():
+        log.warning("intervals.parquet not found - run `python -m ml.intervals`; ranges stay empty")
+        return preds.assign(pred_low_eur=None, pred_high_eur=None, interval_level=None)
+    iv = pd.read_parquet(path).drop_duplicates("player_id", keep="last")
+    iv = iv.rename(columns={"level": "interval_level", "predicted_value_eur": "_iv_pred"})
+    keep = ["player_id", "pred_low_eur", "pred_high_eur", "interval_level"]
+    out = preds.merge(iv[keep + (["_iv_pred"] if "_iv_pred" in iv else [])], on="player_id", how="left")
+    if "_iv_pred" in out:
+        pred = pd.to_numeric(out["predicted_value_eur"], errors="coerce")
+        stale = out["_iv_pred"].notna() & ((out["_iv_pred"] - pred).abs() > 1e-4 * pred.abs().clip(lower=1))
+        if stale.any():
+            log.warning("intervals.parquet is stale for %d of %d players (model retrained?) - "
+                        "run `python -m ml.intervals`; their ranges stay empty", int(stale.sum()), len(out))
+            out.loc[stale, ["pred_low_eur", "pred_high_eur", "interval_level"]] = None
+        out = out.drop(columns="_iv_pred")
+    return out
 
 
 def load_all(engine: Engine, data_dir: Path, model_name: str | None = None) -> dict[str, int]:

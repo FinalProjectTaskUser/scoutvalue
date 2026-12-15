@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import type { PlayerDetail } from "../api/types";
 import { Avatar } from "../components/Avatar";
 import { HistoryChart } from "../components/HistoryChart";
+import { IntervalRange, IntervalSignal } from "../components/IntervalRange";
 import { ShapChart, shapSummary } from "../components/ShapChart";
 import { EmptyState, ErrorState, LoadingBlock, Skeleton } from "../components/States";
 import { StatusBadge } from "../components/StatusBadge";
@@ -121,7 +122,7 @@ function Header({ p }: { p: PlayerDetail }) {
             <h2 className="text-[13.5px] font-semibold text-ink-2">ღირებულება</h2>
             <StatusBadge status={p.status} />
           </div>
-          <div className="grid grid-cols-2 gap-4 mt-3">
+          <div className="grid grid-cols-2 sm:grid-cols-[auto_1fr] gap-4 sm:gap-x-7 mt-3">
             <div>
               <div className="text-[12.5px] text-ink-3">ფაქტობრივი (Transfermarkt)</div>
               <div className="figure text-[28px] sm:text-[34px] leading-10 whitespace-nowrap">{money(p.market_value_eur)}</div>
@@ -129,6 +130,7 @@ function Header({ p }: { p: PlayerDetail }) {
             <div>
               <div className="text-[12.5px] text-ink-3">მოდელის შეფასება</div>
               <div className="figure text-[28px] sm:text-[34px] leading-10 text-model whitespace-nowrap">{money(p.predicted_value_eur)}</div>
+              <IntervalRange low={p.predicted_low_eur} high={p.predicted_high_eur} level={p.interval_level} className="mt-1" />
             </div>
           </div>
           {p.diff_pct != null && (
@@ -141,10 +143,17 @@ function Header({ p }: { p: PlayerDetail }) {
                   : "მოდელი ფეხბურთელს ფაქტობრივზე დაბლა აფასებს"}
             </p>
           )}
+          <IntervalSignal actual={p.market_value_eur} low={p.predicted_low_eur} high={p.predicted_high_eur} status={p.status} />
           {p.low_minutes && <LowMinutesNote minutes={p.minutes} />}
           {p.market_value_eur && p.predicted_value_eur ? (
             <div className="mt-auto pt-4">
-              <ValueGauge variant="full" actual={p.market_value_eur} predicted={p.predicted_value_eur} />
+              <ValueGauge
+                variant="full"
+                actual={p.market_value_eur}
+                predicted={p.predicted_value_eur}
+                range={p.predicted_low_eur != null && p.predicted_high_eur != null ? [p.predicted_low_eur, p.predicted_high_eur] : null}
+                level={p.interval_level}
+              />
             </div>
           ) : null}
         </div>
@@ -276,9 +285,17 @@ export function PlayerPage() {
           <div className="grid lg:grid-cols-[1fr_380px] gap-5">
             <section className="panel p-5 lg:p-6" aria-labelledby="hist-title">
               <h2 id="hist-title" className="panel-title">საბაზრო ღირებულების ისტორია</h2>
-              <p className="hint mb-3">Transfermarkt-ის შეფასებები დროში; წყვეტილი ხაზი — მოდელის მიმდინარე შეფასება</p>
+              <p className="hint mb-3">
+                Transfermarkt-ის შეფასებები დროში; წყვეტილი ხაზი — მოდელის მიმდინარე შეფასება
+                {p.predicted_low_eur != null && p.predicted_high_eur != null ? ", ფერადი ზოლი — მისი სანდოობის დიაპაზონი" : ""}
+              </p>
               {p.valuation_history?.length ? (
-                <HistoryChart data={p.valuation_history} predicted={p.predicted_value_eur ?? undefined} />
+                <HistoryChart
+                  data={p.valuation_history}
+                  predicted={p.predicted_value_eur ?? undefined}
+                  range={p.predicted_low_eur != null && p.predicted_high_eur != null ? [p.predicted_low_eur, p.predicted_high_eur] : undefined}
+                  level={p.interval_level}
+                />
               ) : (
                 <EmptyState title="ისტორიული შეფასებები არ არის" />
               )}

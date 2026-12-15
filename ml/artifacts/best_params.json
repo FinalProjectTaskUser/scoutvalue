@@ -1,0 +1,204 @@
+{
+  "created_utc": "2026-12-15T06:00:00Z",
+  "optuna_version": "5.1.0",
+  "objective": "mean 5-fold CV R² of log1p(market value)",
+  "data": {
+    "rows": 4177,
+    "of_training_rows": 5222,
+    "note": "80 % part of ml.train's random 80/20 split (random_state=42); the 20 % hold-out is never used for tuning. Inner CV: KFold(5, shuffle=True, random_state=42)."
+  },
+  "sampler": "TPESampler(multivariate=True, seed=42, n_startup_trials=10); trial 0 = defaults",
+  "pruner": "MedianPruner(n_startup_trials=10, n_warmup_steps=1) on the running fold mean",
+  "budget": {
+    "xgboost": {
+      "n_trials": 60,
+      "timeout_s": 450
+    },
+    "random_forest": {
+      "n_trials": 20,
+      "timeout_s": 150
+    }
+  },
+  "stopped_early": "Search stopped by the project deadline: xgboost/full ran its full 450 s budget (43 trials), random_forest/full its 150 s budget (13 trials), xgboost/stats_only was interrupted after 15 trials, random_forest/stats_only was not run (ml.train uses the default RandomForest params for it).",
+  "studies": {
+    "xgboost": {
+      "full": {
+        "best_params": {
+          "colsample_bytree": 0.9646295898680926,
+          "gamma": 0.03732633210290028,
+          "learning_rate": 0.017012765241193377,
+          "max_depth": 8,
+          "min_child_weight": 1.3996555054074427,
+          "n_estimators": 750,
+          "reg_alpha": 0.0010925454611673817,
+          "reg_lambda": 0.8776605999079801,
+          "subsample": 0.6749677092798119
+        },
+        "best_cv_r2_log": 0.9599,
+        "best_trial": 22,
+        "best_fold_r2_log": [
+          0.9589,
+          0.96058,
+          0.96228,
+          0.964,
+          0.95376
+        ],
+        "default_params": {
+          "n_estimators": 700,
+          "learning_rate": 0.04,
+          "max_depth": 6,
+          "min_child_weight": 3,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 1.0
+        },
+        "default_cv_r2_log": 0.95787,
+        "default_fold_r2_log": [
+          0.9577,
+          0.95934,
+          0.95795,
+          0.96182,
+          0.95257
+        ],
+        "gain_cv_r2_log": 0.00203,
+        "n_trials": 43,
+        "n_complete": 37,
+        "n_pruned": 6,
+        "seconds": 462.0,
+        "param_importance": {
+          "colsample_bytree": 0.264,
+          "subsample": 0.1878,
+          "gamma": 0.1755,
+          "n_estimators": 0.1025,
+          "reg_alpha": 0.0775,
+          "learning_rate": 0.0721,
+          "reg_lambda": 0.0631,
+          "max_depth": 0.0527,
+          "min_child_weight": 0.0048
+        },
+        "applied": false,
+        "not_applied_reason": "With the tuned params (max_depth 8, min_child_weight 1.4) 194 of 5,222 training players were valued LOWER in the strongest league than in the weakest (test_stronger_league_never_lowers_value failed); the CV gain (+0.002 inner CV, +0.001 ml.train CV R² log) does not justify that, so ml.train keeps the default XGBoost params for the full variant."
+      },
+      "stats_only": {
+        "best_params": {
+          "n_estimators": 1150,
+          "learning_rate": 0.017366300734341,
+          "max_depth": 6,
+          "min_child_weight": 28.0675914842662,
+          "subsample": 0.7017657748653156,
+          "colsample_bytree": 0.41684518678089333,
+          "reg_alpha": 0.0523033058442241,
+          "reg_lambda": 0.03152759934300228,
+          "gamma": 0.6208335940162941
+        },
+        "best_cv_r2_log": 0.85834,
+        "best_trial": 14,
+        "best_fold_r2_log": [
+          0.84977,
+          0.86793,
+          0.86185,
+          0.85331,
+          0.85886
+        ],
+        "default_params": {
+          "n_estimators": 700,
+          "learning_rate": 0.04,
+          "max_depth": 6,
+          "min_child_weight": 3,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 1.0
+        },
+        "default_cv_r2_log": 0.8527,
+        "default_fold_r2_log": [
+          0.84568,
+          0.86061,
+          0.85593,
+          0.8492,
+          0.85207
+        ],
+        "gain_cv_r2_log": 0.00565,
+        "n_trials": 15,
+        "n_complete": 15,
+        "n_pruned": 0,
+        "seconds": 105.0,
+        "param_importance": {
+          "min_child_weight": 0.559,
+          "colsample_bytree": 0.1241,
+          "reg_lambda": 0.0965,
+          "n_estimators": 0.0749,
+          "learning_rate": 0.0717,
+          "reg_alpha": 0.0381,
+          "gamma": 0.0193,
+          "subsample": 0.0105,
+          "max_depth": 0.006
+        },
+        "applied": true
+      }
+    },
+    "random_forest": {
+      "full": {
+        "best_params": {
+          "n_estimators": 300,
+          "min_samples_leaf": 2,
+          "max_features": 0.5,
+          "max_samples": null
+        },
+        "best_cv_r2_log": 0.95591,
+        "best_trial": 0,
+        "best_fold_r2_log": [
+          0.95412,
+          0.95885,
+          0.9569,
+          0.96088,
+          0.94878
+        ],
+        "default_params": {
+          "n_estimators": 300,
+          "min_samples_leaf": 2,
+          "max_features": 0.5
+        },
+        "default_cv_r2_log": 0.95591,
+        "default_fold_r2_log": [
+          0.95412,
+          0.95885,
+          0.9569,
+          0.96088,
+          0.94878
+        ],
+        "gain_cv_r2_log": 0.0,
+        "n_trials": 13,
+        "n_complete": 12,
+        "n_pruned": 1,
+        "seconds": 157.0,
+        "param_importance": {
+          "min_samples_leaf": 0.5182,
+          "max_features": 0.3751,
+          "n_estimators": 0.1039,
+          "max_samples": 0.0028
+        },
+        "applied": true
+      }
+    }
+  },
+  "tuned_result_full_variant_before_revert": {
+    "random_split": {
+      "r2_log": 0.9615,
+      "r2_eur": 0.914,
+      "mae_eur": 1525365,
+      "median_ape_pct": 17.3
+    },
+    "cv5": {
+      "r2_log": 0.9608,
+      "r2_eur": 0.927,
+      "mae_eur": 1520000.0,
+      "median_ape_pct": 16.9
+    },
+    "temporal": {
+      "r2_log": 0.9593,
+      "r2_eur": 0.934,
+      "mae_eur": 1510000.0,
+      "median_ape_pct": 17.0
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { PageHeader } from "../components/Layout";
 import { ErrorState, LoadingBlock } from "../components/States";
-import { money, num } from "../lib/format";
+import type { IntervalSummary, IntervalVariantSummary } from "../api/types";
+import { levelPct, money, num, pct } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { featureKa, MODEL_KA, VARIANT_KA } from "../lib/labels";
 import { parseMetrics, useMeta, type MetricsJson } from "../lib/meta";
@@ -35,7 +36,74 @@ const STEPS: [string, string][] = [
     "სტატუსი",
     "სხვაობა = (შეფასება − ფაქტობრივი) / ფაქტობრივი × 100. +20%-ზე მეტი: ნაკლებად შეფასებული; −20%-ზე ნაკლები: ზედმეტად შეფასებული; სხვა შემთხვევაში სამართლიანი ფასი.",
   ],
+  [
+    "სანდოობის დიაპაზონი",
+    "თითოეულ შეფასებას ახლავს 80%-იანი დიაპაზონი (კონფორმული პროგნოზირება). თუ ფაქტობრივი ღირებულება დიაპაზონის გარეთაა, სხვაობა მოდელის ჩვეულებრივ ცდომილებას აღემატება: ეს ±20%-იან წესზე ძლიერი სიგნალია.",
+  ],
 ];
+
+const pctOf = (v?: number | null, digits = 1) => (v == null ? "—" : `${(v * 100).toFixed(digits)}%`);
+
+function IntervalStats({ v, title, note }: { v: IntervalVariantSummary; title: string; note: string }) {
+  const lo = v.median_low_ratio_80, hi = v.median_high_ratio_80;
+  return (
+    <article className="rounded-md border border-line p-4" data-testid="interval-stats">
+      <h3 className="text-[14.5px] font-semibold">{title}</h3>
+      <p className="text-[12.5px] text-ink-3">{note}</p>
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+        <div>
+          <dt className="text-[12px] leading-4 text-ink-3">დაფარვა, ჯვარედინი ვალიდაცია</dt>
+          <dd className="figure text-[24px] mt-1">{pctOf(v.coverage_80)}</dd>
+        </div>
+        <div>
+          <dt className="text-[12px] leading-4 text-ink-3">დაფარვა, შემდეგი სეზონი</dt>
+          <dd className="figure text-[24px] mt-1">{pctOf(v.temporal_coverage_80)}</dd>
+        </div>
+        <div>
+          <dt className="text-[12px] leading-4 text-ink-3">ტიპური დიაპაზონი</dt>
+          <dd className="figure text-[22px] sm:text-[24px] mt-1 whitespace-nowrap">
+            {lo != null && hi != null ? `${pct((lo - 1) * 100)} / ${pct((hi - 1) * 100)}` : "—"}
+          </dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
+
+function IntervalSection({ s }: { s: IntervalSummary }) {
+  const full = s.variants.full, calc = s.variants.stats_only;
+  const n = Math.round(s.level * 10);
+  return (
+    <section className="panel p-5 lg:p-6 mb-6" aria-labelledby="interval-title" data-testid="interval-section">
+      <h2 id="interval-title" className="panel-title">სანდოობის დიაპაზონი ({levelPct(s.level)})</h2>
+      <div className="text-[14.5px] leading-6 text-ink-2 mt-1.5 max-w-[80ch] space-y-2">
+        <p>
+          ერთი რიცხვი ზედმეტ სიზუსტეს აჩვენებს, ამიტომ თითოეულ შეფასებას ახლავს დიაპაზონი, მაგალითად „€10.2 მლნ, {levelPct(s.level)}: €8.1–12.9 მლნ“.{" "}
+          <b className="text-ink font-semibold">{levelPct(s.level)} ნიშნავს: 10-დან დაახლოებით {n} შემთხვევაში რეალური ღირებულება ამ დიაპაზონში ხვდება.</b>
+        </p>
+        <p>
+          მეთოდი: <i>კონფორმული პროგნოზირება</i> (split-conformal, Mondrian). ვიღებთ მოდელის out-of-fold შეცდომებს ლოგარითმულ შკალაზე, ანუ
+          შეცდომებს ფეხბურთელებზე, რომლებიც მოდელს სწავლებისას არ უნახავს, და თითოეულ ჯგუფში ვპოულობთ მათ ქვედა და ზედა 10%-იან ზღვრებს.
+          ჯგუფები: პოზიცია × ასაკობრივი ჯგუფი, ცალკე 300 წუთზე ნაკლები ფეხბურთელებისთვის. ამიტომ ახალგაზრდა და ცოტა ნათამაშები ფეხბურთელების
+          დიაპაზონი უფრო ფართოა. ევროში დიაპაზონი ასიმეტრიულია (ზემოთ უფრო გრძელი), რადგან შეცდომა პროცენტულია.
+        </p>
+        <p>
+          ±20%-იანი სტატუსის წესი უცვლელია, მაგრამ ის მოდელის ტიპურ ცდომილებაზე ვიწროა. ძლიერი სიგნალია მხოლოდ ის შემთხვევა, როცა ფაქტობრივი
+          ღირებულება დიაპაზონის გარეთაა (ფილტრი „მხოლოდ ძლიერი სიგნალი“ ნაკლებად შეფასებულების გვერდზე).
+        </p>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4 mt-4">
+        {full && <IntervalStats v={full} title={VARIANT_KA.full.title} note="ბაზის ფეხბურთელები" />}
+        {calc && <IntervalStats v={calc} title={VARIANT_KA.stats_only.title} note="კალკულატორი (ფასის ისტორიის გარეშე)" />}
+      </div>
+      <p className="hint mt-3">
+        დაფარვა = რა წილ შემთხვევაში მოხვდა რეალური ღირებულება დიაპაზონში. ჯვარედინი ვალიდაცია: ზღვრები ითვლება შეცდომების 4/5-ზე და მოწმდება
+        დარჩენილ 1/5-ზე. შემდეგი სეზონი: იგივე პროცედურა წინა სეზონზე, შემოწმება ბოლო სეზონზე (ბაზარი იცვლება, ამიტომ დაფარვა ოდნავ დაბალია).
+        ტიპური დიაპაზონი: მედიანური ქვედა / ზედა ზღვარი შეფასებასთან შედარებით.
+      </p>
+    </section>
+  );
+}
 
 const MODEL_ORDER = ["linear", "random_forest", "xgboost"];
 type Variant = "full" | "stats_only";
@@ -220,6 +288,8 @@ export function AboutPage() {
           </section>
         </>
       )}
+
+      {meta.data?.intervals && <IntervalSection s={meta.data.intervals} />}
 
       <section aria-labelledby="method-title" className="max-w-4xl">
         <h2 id="method-title" className="display text-[28px] mb-4">მეთოდი</h2>

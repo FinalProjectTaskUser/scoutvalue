@@ -6,7 +6,8 @@ To reproduce, run these from the project root (about 4 minutes on 2 CPU cores):
 ```bash
 python -m ml.etl          # raw CSV -> data/processed/*.parquet           (~12 s)
 python -m ml.similarity   # similarity index                               (~3 s)
-python -m ml.train        # 3 models x 2 variants x 3 validation schemes   (~200 s)
+python -m ml.tune         # optional: Optuna search -> ml/artifacts/best_params.json (~20 min)
+python -m ml.train        # 3 models x 2 variants x 3 validation schemes   (~170 s)
 python -m ml.figures      # reports/figures/*.png                          (~8 s)
 python -m pytest ml/tests -q   # 40 tests
 ```
@@ -70,7 +71,7 @@ Target `market_value_eur` (app players): median €1.5 M, mean €6.4 M, max €
 * **Two variants**:
   * `full` uses the valuation history (`prev_value_eur`, `peak_market_value_eur`). It is used for players in the database.
   * `stats_only` has no history features. It is used by the /predict calculator, where a user enters a player with no history.
-* **Models**: LinearRegression (baseline), RandomForest (300 trees, min_samples_leaf=2, max_features=0.5) and XGBoost (700 trees, lr 0.04, depth 6, subsample/colsample 0.8). The target is log1p(EUR), and predictions are converted back with expm1.
+* **Models**: LinearRegression (baseline), RandomForest (300 trees, min_samples_leaf=2, max_features=0.5) and XGBoost (700 trees, lr 0.04, depth 6, subsample/colsample 0.8; the stats_only variant uses Optuna-tuned params, see section 4a). The target is log1p(EUR), and predictions are converted back with expm1.
 * **Validation**: random 80/20 split and 5-fold CV, both on the 5,222 training players. Temporal split: train on panel snapshots from 2016/17–2024/25 (43,323 rows ≥ 300 min), test on 2025/26 (5,222 rows).
 * **Selection rule**: highest mean CV R² (log), full variant → **XGBoost**.
 
@@ -93,9 +94,9 @@ Target `market_value_eur` (app players): median €1.5 M, mean €6.4 M, max €
 | stats_only | RandomForest | random 80/20 | 0.839 | 0.675 | 3.36 | 8.78 | 39.1 |
 | stats_only | RandomForest | 5-fold CV | 0.837 ± 0.006 | 0.680 ± 0.021 | 3.27 ± 0.21 | 8.24 | 39.6 |
 | stats_only | RandomForest | temporal | 0.810 | 0.698 | 3.44 | 8.02 | 43.8 |
-| stats_only | XGBoost | random 80/20 | 0.862 | 0.805 | 2.87 | 6.80 | 37.6 |
-| stats_only | XGBoost | 5-fold CV | 0.860 ± 0.004 | 0.796 ± 0.021 | 2.88 ± 0.19 | 6.57 | 36.5 |
-| stats_only | XGBoost | temporal | 0.824 | 0.713 | 3.35 | 7.81 | 40.8 |
+| stats_only | XGBoost (tuned) | random 80/20 | 0.862 | 0.804 | 2.91 | 6.81 | 38.1 |
+| stats_only | XGBoost (tuned) | 5-fold CV | 0.864 ± 0.003 | 0.799 ± 0.025 | 2.84 ± 0.24 | 6.51 | 36.2 |
+| stats_only | XGBoost (tuned) | temporal | 0.820 | 0.712 | 3.39 | 7.83 | 40.9 |
 | naive "value = prev. value" | — | random 80/20 test (rows with history, n=1,041) | 0.833 | 0.850 | 2.54 | 5.97 | 31.8 |
 
 Out-of-fold predictions of the final XGBoost (all 5,222 training players):
@@ -103,10 +104,32 @@ Out-of-fold predictions of the final XGBoost (all 5,222 training players):
 | Variant | R² log | R² € | MAE € M | MdAPE % |
 |---|---|---|---|---|
 | full | 0.960 | 0.925 | 1.54 | 17.5 |
-| stats_only | 0.860 | 0.796 | 2.88 | 36.5 |
+| stats_only | 0.864 | 0.799 | 2.84 | 36.2 |
 
 Per-position MAE (XGBoost full, random split): Goalkeeper €0.77 M, Defender €1.41 M, Midfield €1.75 M, Attack €1.76 M.
 Per-league MAE tracks the price level of the league: Premier League €5.06 M, Ligue 1 €3.41 M, Bundesliga €2.04 M, LaLiga €2.05 M, Serie A €1.87 M … Greece €0.21 M. All values are in `metrics.json → results.full.xgboost.random_split.by_league`.
+
+## 4a. Hyperparameter optimisation (Optuna, `ml/tune.py`)
+
+* **Method**: Optuna 5.1 TPE sampler (multivariate, seed 42) with a median pruner. Objective = mean 5-fold CV R² (log). The search uses **only the 80 % training part** of the random 80/20 split (4,177 players; same split and KFold seed as `ml/train.py`). The 20 % hold-out was never seen, so the random-split column below is a clean before/after test. The CV and temporal sets share rows with the tuning data, so tuned numbers there are slightly optimistic. The defaults were trial 0 of every study.
+* **Search space (XGBoost)**: n_estimators 200–1500, learning_rate 0.01–0.2 (log), max_depth 3–10, min_child_weight 1–30, subsample 0.5–1, colsample_bytree 0.3–1, reg_alpha, reg_lambda, gamma (log). **RandomForest**: n_estimators 150–450, min_samples_leaf 1–10, max_features 0.15–0.9, max_samples 0.5–1.
+* **Reduced budget (deadline)**: the search was stopped early. XGBoost/full ran 43 trials (450 s), RandomForest/full ran 13 trials (150 s), XGBoost/stats_only was stopped after 15 trials, and RandomForest/stats_only was not run (it keeps its defaults). With more trials the stats_only result could still change.
+* **Inner-CV result** (`ml/artifacts/best_params.json`): XGBoost full 0.9579 → 0.9599. XGBoost stats_only 0.8527 → 0.8583. RandomForest full: no trial beat the defaults (0.9559).
+* **Best XGBoost stats_only params** (used by `ml.train`): n_estimators 1150, learning_rate 0.017, max_depth 6, min_child_weight 28, subsample 0.70, colsample_bytree 0.42, reg_alpha 0.05, reg_lambda 0.03, gamma 0.62. This means more, slower and more strongly regularised trees.
+* **Tuned full params were rejected.** The best full-variant params (max_depth 8, min_child_weight 1.4, lr 0.017, 750 trees) slightly improved accuracy. However, they broke a sanity test: 194 of 5,222 players were valued *lower* in the strongest league than in the weakest. A gain of +0.001 CV R² does not justify that, so the full variant keeps the default params (`"applied": false` in best_params.json). The deployed full model is therefore unchanged.
+
+XGBoost, default vs tuned (MAE in € M, MdAPE in %):
+
+| Variant | Params | Random 80/20: R² log / R² € / MAE / MdAPE | 5-fold CV: R² log / R² € / MAE / MdAPE | Temporal: R² log / R² € / MAE / MdAPE |
+|---|---|---|---|---|
+| full | default (**deployed**) | 0.961 / 0.919 / 1.55 / 19.3 | 0.960 / 0.927 / 1.54 / 17.5 | 0.957 / 0.924 / 1.61 / 18.6 |
+| full | tuned (rejected) | 0.962 / 0.914 / 1.53 / 17.3 | 0.961 / 0.927 / 1.52 / 16.9 | 0.959 / 0.934 / 1.51 / 17.0 |
+| stats_only | default | 0.862 / 0.805 / 2.87 / 37.6 | 0.860 / 0.796 / 2.88 / 36.5 | 0.824 / 0.713 / 3.35 / 40.8 |
+| stats_only | tuned (**deployed**) | 0.862 / 0.804 / 2.91 / 38.1 | 0.864 / 0.799 / 2.84 / 36.2 | 0.820 / 0.712 / 3.39 / 40.9 |
+
+**Finding: tuning brings no meaningful gain.** The changes are within one CV standard deviation (±0.003 R² log). For stats_only, the clean hold-out and the temporal test are flat or slightly worse, even though CV improves slightly. The hand-picked defaults were already close to optimal for this dataset, and the remaining error comes from the features, not the hyperparameters. Memory with all models loaded and warmed up stays at 267 MB (before: 272 MB).
+
+![Optuna](figures/optuna_history.png)
 
 ## 5. Findings
 

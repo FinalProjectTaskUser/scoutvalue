@@ -11,4 +11,5 @@ rapidfuzz==3.14.7
 unidecode==1.4.0
 matplotlib==3.11.2
 fonttools==4.67.0
+optuna==5.1.0          # ml/tune.py only (offline); the API does not need it
 pytest==9.1.1

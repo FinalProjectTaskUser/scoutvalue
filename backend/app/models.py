@@ -126,7 +126,8 @@ class Valuation(Base):
 
 
 class Prediction(Base):
-    """Model output for each stored player (written by ml/train.py, loaded by load_db.py)."""
+    """Model output for each stored player (written by ml/train.py + ml/intervals.py,
+    loaded by load_db.py)."""
 
     __tablename__ = "predictions"
 
@@ -139,6 +140,11 @@ class Prediction(Base):
     model_name: Mapped[str | None] = mapped_column(String(32))
     # out_of_fold (honest CV prediction) | model_low_minutes (player not used for training) | ...
     prediction_type: Mapped[str | None] = mapped_column(String(32))
+    # conformal prediction interval (ml/intervals.py -> data/processed/intervals.parquet);
+    # NULL when the intervals were not built or are stale (computed for other predictions)
+    pred_low_eur: Mapped[float | None] = mapped_column(Float)
+    pred_high_eur: Mapped[float | None] = mapped_column(Float)
+    interval_level: Mapped[float | None] = mapped_column(Float)  # nominal coverage, e.g. 0.8
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
 
     __table_args__ = (

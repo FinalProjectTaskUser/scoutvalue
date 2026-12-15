@@ -39,6 +39,17 @@ class FakeValuationModel:
     def predict(self, df: pd.DataFrame) -> np.ndarray:
         return np.expm1(self._base + self._terms(df).sum(axis=1).to_numpy())
 
+    # like ml.inference.ValuationModel.interval(): a log-space band, wider below 300 minutes
+    interval_summary = {"method": "mondrian_split_conformal", "level": 0.8,
+                        "variants": {"full": {"coverage_80": 0.8, "median_relative_width_80": 0.78}}}
+
+    def interval(self, pred_eur: float, position: str | None, *, age: float | None = None,
+                 minutes: float | None = None, level: float = 0.8) -> dict:
+        lo, hi = (-1.0, 0.4) if minutes is not None and minutes < 300 else (-0.35, 0.35)
+        z = np.log1p(pred_eur)
+        return {"low_eur": float(np.expm1(z + lo)), "high_eur": float(np.expm1(z + hi)),
+                "level": level, "group": f"fake|{position}"}
+
     def explain(self, row: pd.DataFrame, top_k: int = 10, player_id: int | None = None) -> dict:
         terms = self._terms(row).iloc[0]
         pred = float(self.predict(row)[0])

@@ -65,4 +65,5 @@ def meta(db: Session = Depends(get_db), ml: MLService = Depends(get_ml)):
         "league_strength_range": list(ls_range) if ls_range else None,  # /predict bounds
         "league_strengths": strengths,
         "metrics": ml.metrics,
+        "intervals": ml.interval_summary,
     }

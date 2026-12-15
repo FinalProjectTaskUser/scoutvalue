@@ -104,16 +104,37 @@ def make(rng: np.random.Generator, n: int = N_PLAYERS) -> tuple[pd.DataFrame, pd
     return feats, preds, pd.DataFrame(hist)
 
 
+def make_intervals(preds: pd.DataFrame) -> pd.DataFrame:
+    """Synthetic conformal intervals (same columns as ml/intervals.py writes): a fixed
+    log-space band [-0.4, +0.35] around every prediction, wider for every 7th player."""
+    wide = (preds["player_id"] % 7 == 0).to_numpy()
+    z = np.log1p(preds["predicted_value_eur"].to_numpy())
+    return pd.DataFrame({
+        "player_id": preds["player_id"],
+        "predicted_value_eur": preds["predicted_value_eur"],
+        "pred_low_eur": np.expm1(z + np.where(wide, -0.9, -0.4)),
+        "pred_high_eur": np.expm1(z + np.where(wide, 0.6, 0.35)),
+        "level": 0.8,
+    })
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=N_PLAYERS)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--intervals-only", action="store_true",
+                    help="only (re)write intervals.parquet from the existing predictions.parquet")
     args = ap.parse_args(argv)
+    if args.intervals_only:
+        make_intervals(pd.read_parquet(args.out / "predictions.parquet")).to_parquet(
+            args.out / "intervals.parquet", index=False)
+        return
     args.out.mkdir(parents=True, exist_ok=True)
     feats, preds, hist = make(np.random.default_rng(42), args.n)
     feats.to_parquet(args.out / "players_features.parquet", index=False)
     preds.to_parquet(args.out / "predictions.parquet", index=False)
     hist.to_parquet(args.out / "valuation_history.parquet", index=False)
+    make_intervals(preds).to_parquet(args.out / "intervals.parquet", index=False)
     print(f"wrote {len(feats)} players, {len(hist)} valuations to {args.out}")
 
 

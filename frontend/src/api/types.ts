@@ -17,6 +17,13 @@ export interface PlayerSummary {
   image_url: string | null;
   /** < 300 minutes this season: not used for training, the estimate is less reliable */
   low_minutes?: boolean | null;
+  /** conformal prediction interval of the estimate (null if not built) */
+  predicted_low_eur?: number | null;
+  predicted_high_eur?: number | null;
+  /** nominal coverage, 0.8 = the actual value falls inside in ~8 of 10 cases */
+  interval_level?: number | null;
+  /** actual value outside the interval: a stronger signal than the ±20 % status */
+  outside_interval?: boolean | null;
 }
 
 export interface ValuationPoint {
@@ -132,6 +139,27 @@ export interface Meta {
   metrics: Record<string, unknown>;
   position_labels?: Record<string, string>;
   status_labels?: Record<string, string>;
+  /** prediction-interval method + measured coverage (ml/intervals.py) */
+  intervals?: IntervalSummary | null;
+}
+
+export interface IntervalVariantSummary {
+  coverage_80?: number | null;
+  coverage_90?: number | null;
+  coverage_80_train?: number | null;
+  median_relative_width_80?: number | null;
+  median_relative_width_80_train?: number | null;
+  median_low_ratio_80?: number | null;
+  median_high_ratio_80?: number | null;
+  temporal_coverage_80?: number | null;
+  n_residuals?: number | null;
+}
+
+export interface IntervalSummary {
+  method: string;
+  level: number;
+  taxonomy?: string | null;
+  variants: Partial<Record<"full" | "stats_only", IntervalVariantSummary>>;
 }
 
 export interface Health {
@@ -178,6 +206,10 @@ export interface PredictResponse {
   market_value_eur?: number | null;
   diff_pct?: number | null;
   status?: Status | null;
+  predicted_low_eur?: number | null;
+  predicted_high_eur?: number | null;
+  interval_level?: number | null;
+  outside_interval?: boolean | null;
   explanation: Explanation | null;
 }
 
@@ -203,6 +235,8 @@ export interface UndervaluedQuery {
   budget_max?: string;
   value_min?: string;
   include_low_minutes?: string;
+  /** "true": only players whose actual value is below the 80 % range */
+  strong_only?: string;
   league_id?: string;
   limit?: number;
 }

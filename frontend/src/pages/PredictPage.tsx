@@ -3,6 +3,7 @@ import { api, ApiError } from "../api/client";
 import type { PredictResponse } from "../api/types";
 import { PageHeader } from "../components/Layout";
 import { ShapChart, shapSummary } from "../components/ShapChart";
+import { IntervalRange, IntervalSignal } from "../components/IntervalRange";
 import { ErrorState } from "../components/States";
 import { StatusBadge } from "../components/StatusBadge";
 import { ValueGauge } from "../components/ValueGauge";
@@ -305,6 +306,13 @@ export function PredictPage() {
             <div className="panel p-5" aria-live="polite">
               <div className="text-[12.5px] text-ink-3">მოდელის შეფასება</div>
               <div className="figure text-[44px] leading-[1.1] text-model">{money(result.predicted_value_eur)}</div>
+              <IntervalRange
+                low={result.predicted_low_eur}
+                high={result.predicted_high_eur}
+                level={result.interval_level}
+                layout="inline"
+                className="mt-1 text-[13.5px]"
+              />
               {result.model_variant && VARIANT_KA[result.model_variant] && (
                 <div className="mt-2 text-[12.5px] leading-5 text-ink-2" data-testid="model-variant">
                   <span className="font-semibold text-ink">{VARIANT_KA[result.model_variant].title}</span>
@@ -320,8 +328,20 @@ export function PredictPage() {
                       {pct(result.diff_pct, 1)} ფაქტობრივთან ({money(result.market_value_eur)})
                     </span>
                   </div>
+                  <IntervalSignal
+                    actual={result.market_value_eur}
+                    low={result.predicted_low_eur}
+                    high={result.predicted_high_eur}
+                    status={result.status}
+                  />
                   <div className="mt-3">
-                    <ValueGauge variant="full" actual={result.market_value_eur} predicted={result.predicted_value_eur} />
+                    <ValueGauge
+                      variant="full"
+                      actual={result.market_value_eur}
+                      predicted={result.predicted_value_eur}
+                      range={result.predicted_low_eur != null && result.predicted_high_eur != null ? [result.predicted_low_eur, result.predicted_high_eur] : null}
+                      level={result.interval_level}
+                    />
                   </div>
                 </>
               )}

@@ -100,6 +100,8 @@ const CHART = {
     down: "#DC3C3D", // SHAP: lowers value
     c1: "#257DE0", // compare: player 1
     c2: "#F47230", // compare: player 2
+    band: "#2F5BD3", // prediction-interval band (value history)
+    bandOpacity: 0.09,
   },
   dark: {
     text: "#E4ECE7",
@@ -117,6 +119,8 @@ const CHART = {
     down: "#F2696A",
     c1: "#4DA0F5",
     c2: "#F98A52",
+    band: "#85A5FA",
+    bandOpacity: 0.13,
   },
 } as const;
 

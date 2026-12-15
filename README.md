@@ -31,6 +31,29 @@ logo switches theme and the choice is remembered in the browser (`localStorage` 
 Colours are CSS variables (`frontend/src/index.css`), charts read them via `useChartColors()`
 (`frontend/src/lib/theme.tsx`). Screenshots of both themes: `docs/screenshots/final/dark/`.
 
+## Confidence range (prediction interval)
+
+Every valuation comes with an 80 % range, e.g. "€10.2 მლნ (80%: €8.1–12.9 მლნ)": in about 8 of
+10 cases the real value falls inside it. Method: Mondrian split-conformal prediction on the
+model's **out-of-fold** log residuals, with separate quantiles per player group (position × age
+band; players with < 300 minutes form their own stratum, banded by age). Measured by nested
+5-fold CV: 80.3 % coverage (90 % level: 90.2 %), and 77.8 % when calibrated on 2024/25 and
+checked on 2025/26. The median range is −32 % / +43 % of the estimate (−54 % / +107 % for the
+calculator's stats-only model). Details and all numbers: `ml/intervals.py`,
+`ml/artifacts/intervals.json`.
+
+* **After every retraining** (`python -m ml.train`), run `python -m ml.intervals` (~1–2 min;
+  `--no-temporal` skips the season check, ~5 s) and reload the DB (`python backend/scripts/load_db.py`).
+  It writes `ml/artifacts/intervals.json` and `data/processed/intervals.parquet`;
+  `predictions.parquet` is not touched. Stale ranges (computed for older predictions) are
+  detected by `ml/tests/test_intervals.py` and loaded as NULL by `load_db.py`.
+* API: `predicted_low_eur`, `predicted_high_eur`, `interval_level` (0.8) and `outside_interval`
+  on players, profile, explain and `/predict`; `GET /undervalued?strong_only=true` keeps players
+  whose actual value is below the range (a stronger signal than the ±20 % status, which is unchanged).
+* UI: range under the model estimate (profile, calculator, tables), blue band on the value
+  gauge and the value-history chart, "მხოლოდ ძლიერი სიგნალი" toggle on the undervalued page,
+  method on the About page. Screenshots: `docs/screenshots/final/intervals/`.
+
 ## Quick start
 
 | Requirement | Version |
@@ -138,9 +161,9 @@ cd backend && uvicorn app.main:app --port 8000
 ### Tests
 
 ```bash
-cd backend && python -m pytest          # 168 tests: SQLite + synthetic fixtures + fake model, plus real-model tests
+cd backend && python -m pytest          # 178 tests: SQLite + synthetic fixtures + fake model, plus real-model tests
 cd .. && python -m pytest ml/tests      # 40 tests on the real artifacts
-python -m pytest frontend/e2e           # 22 Playwright E2E tests; needs API on :8000 and `npm run dev` on :5173
+python -m pytest frontend/e2e           # 23 Playwright E2E tests; needs API on :8000 and `npm run dev` on :5173
                                         # (or E2E_BASE=http://127.0.0.1:8000 when the API serves the built UI)
                                         # (pip install playwright && python -m playwright install chromium)
 ```

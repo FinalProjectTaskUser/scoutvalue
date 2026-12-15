@@ -17,10 +17,15 @@ the training set are OUT-OF-FOLD (5-fold), so under/overvalued labels are not si
 memorised training targets.  The 5 fold models are saved too (model_<variant>_folds.joblib)
 so that SHAP explanations of training players match their listed out-of-fold prediction.
 
-Run:  python -m ml.train        (after python -m ml.etl)
+Hyperparameters: tuned values from ml/artifacts/best_params.json (written by ml/tune.py,
+Optuna) are used when that file exists; otherwise the hand-picked DEFAULT_PARAMS of
+ml/features.py.  `--default-params` ignores the tuned file.
+
+Run:  python -m ml.train        (after python -m ml.etl; optionally python -m ml.tune first)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import time
@@ -32,11 +37,27 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold, train_test_split
 
 from ml import config as C
-from ml.features import build_pipeline, engineered_numeric, transformed_to_feature
+from ml.features import DEFAULT_PARAMS, build_pipeline, engineered_numeric, transformed_to_feature
 
 log = logging.getLogger("train")
 MODELS = ["linear", "random_forest", "xgboost"]
 MODEL_TITLES = {"linear": "LinearRegression", "random_forest": "RandomForest", "xgboost": "XGBoost"}
+BEST_PARAMS_PATH = C.ARTIFACTS_DIR / "best_params.json"
+
+
+def load_hyperparameters(use_tuned: bool = True) -> dict:
+    """{model: {variant: params}} — tuned params from best_params.json where available,
+    else DEFAULT_PARAMS (identical for both variants)."""
+    hp = {m: {v: dict(DEFAULT_PARAMS[m]) for v in C.VARIANTS} for m in MODELS}
+    if use_tuned and BEST_PARAMS_PATH.exists():
+        tuned = json.loads(BEST_PARAMS_PATH.read_text(encoding="utf-8"))
+        for m in MODELS:
+            for v in C.VARIANTS:
+                st = tuned.get("studies", {}).get(m, {}).get(v, {})
+                p = st.get("best_params")
+                if p and st.get("applied", True):     # applied=false: study kept for the record only
+                    hp[m][v] = {**DEFAULT_PARAMS[m], **p}
+    return hp
 
 
 # ---------------------------------------------------------------------------
@@ -57,8 +78,8 @@ def group_mae(df: pd.DataFrame, y_true, y_pred, col: str) -> dict:
     return {str(k): {"mae_eur": float(v.err.mean()), "n": int(len(v))} for k, v in t.groupby("g")}
 
 
-def fit_predict(model: str, variant: str, lmap: dict, X_tr, y_tr, X_te) -> np.ndarray:
-    pipe = build_pipeline(model, variant, lmap).fit(X_tr, np.log1p(y_tr))
+def fit_predict(model: str, variant: str, lmap: dict, X_tr, y_tr, X_te, params: dict | None = None) -> np.ndarray:
+    pipe = build_pipeline(model, variant, lmap, params).fit(X_tr, np.log1p(y_tr))
     return np.expm1(pipe.predict(X_te)).clip(min=0)
 
 
@@ -68,49 +89,61 @@ def load_league_map() -> dict:
 
 
 # ---------------------------------------------------------------------------
-def evaluate_all(train: pd.DataFrame, panel: pd.DataFrame, lmap: dict, max_season: int) -> dict:
-    y = train[C.TARGET].values
-    results: dict = {}
+def splits(train: pd.DataFrame, panel: pd.DataFrame, max_season: int) -> dict:
+    """The three validation schemes (identical in ml.train and ml.tune)."""
     idx_tr, idx_te = train_test_split(np.arange(len(train)), test_size=0.2, random_state=C.RANDOM_STATE)
     kf = KFold(n_splits=5, shuffle=True, random_state=C.RANDOM_STATE)
-
     # temporal split: snapshots of earlier seasons vs. latest season (>= 300 minutes)
     pan = panel[panel.minutes >= C.MIN_MINUTES_TRAIN]
-    tmp_tr, tmp_te = pan[pan.season <= max_season - 1], pan[pan.season == max_season]
+    return {"idx_tr": idx_tr, "idx_te": idx_te, "cv": list(kf.split(train)),
+            "tmp_tr": pan[pan.season <= max_season - 1], "tmp_te": pan[pan.season == max_season]}
 
+
+def evaluate_model(model: str, variant: str, params: dict | None, train: pd.DataFrame, sp: dict,
+                   lmap: dict, max_season: int) -> dict:
+    """random 80/20 split, 5-fold CV and temporal split for one model + variant."""
+    y = train[C.TARGET].values
+    idx_tr, idx_te, tmp_tr, tmp_te = sp["idx_tr"], sp["idx_te"], sp["tmp_tr"], sp["tmp_te"]
+    t0 = time.time()
+    r: dict = {}
+    # --- random 80/20 split
+    p = fit_predict(model, variant, lmap, train.iloc[idx_tr], y[idx_tr], train.iloc[idx_te], params)
+    te = train.iloc[idx_te]
+    r["random_split"] = metrics(y[idx_te], p)
+    r["random_split"]["by_position"] = group_mae(te, y[idx_te], p, "position")
+    r["random_split"]["by_league"] = group_mae(te, y[idx_te], p, "league_name")
+    # --- 5-fold CV
+    folds = []
+    for f_tr, f_te in sp["cv"]:
+        pf = fit_predict(model, variant, lmap, train.iloc[f_tr], y[f_tr], train.iloc[f_te], params)
+        folds.append(metrics(y[f_te], pf))
+    r["cv5"] = {k: {"mean": float(np.mean([f[k] for f in folds])),
+                    "std": float(np.std([f[k] for f in folds]))}
+                for k in ["r2_log", "r2_eur", "mae_eur", "rmse_eur", "median_ape_pct"]}
+    # --- temporal split
+    pt = fit_predict(model, variant, lmap, tmp_tr, tmp_tr[C.TARGET].values, tmp_te, params)
+    r["temporal"] = metrics(tmp_te[C.TARGET].values, pt)
+    r["temporal"].update(train_seasons=[int(tmp_tr.season.min()), int(tmp_tr.season.max())],
+                         test_season=int(max_season), n_train=int(len(tmp_tr)))
+    r["fit_seconds_total"] = round(time.time() - t0, 1)
+    log.info("%-10s %-13s random R2log=%.3f R2=%.3f MAE=%.0f | cv R2log=%.3f±%.3f | temporal R2log=%.3f (%.0fs)",
+             variant, model, r["random_split"]["r2_log"], r["random_split"]["r2_eur"],
+             r["random_split"]["mae_eur"], r["cv5"]["r2_log"]["mean"], r["cv5"]["r2_log"]["std"],
+             r["temporal"]["r2_log"], r["fit_seconds_total"])
+    return r
+
+
+def evaluate_all(train: pd.DataFrame, panel: pd.DataFrame, lmap: dict, max_season: int,
+                 hp: dict | None = None) -> dict:
+    hp = hp or load_hyperparameters(use_tuned=False)
+    sp = splits(train, panel, max_season)
+    results: dict = {}
     for variant in C.VARIANTS:
-        results[variant] = {}
-        for model in MODELS:
-            t0 = time.time()
-            r: dict = {}
-            # --- random 80/20 split
-            p = fit_predict(model, variant, lmap, train.iloc[idx_tr], y[idx_tr], train.iloc[idx_te])
-            te = train.iloc[idx_te]
-            r["random_split"] = metrics(y[idx_te], p)
-            r["random_split"]["by_position"] = group_mae(te, y[idx_te], p, "position")
-            r["random_split"]["by_league"] = group_mae(te, y[idx_te], p, "league_name")
-            # --- 5-fold CV
-            folds = []
-            for f_tr, f_te in kf.split(train):
-                pf = fit_predict(model, variant, lmap, train.iloc[f_tr], y[f_tr], train.iloc[f_te])
-                folds.append(metrics(y[f_te], pf))
-            r["cv5"] = {k: {"mean": float(np.mean([f[k] for f in folds])),
-                            "std": float(np.std([f[k] for f in folds]))}
-                        for k in ["r2_log", "r2_eur", "mae_eur", "rmse_eur", "median_ape_pct"]}
-            # --- temporal split
-            pt = fit_predict(model, variant, lmap, tmp_tr, tmp_tr[C.TARGET].values, tmp_te)
-            r["temporal"] = metrics(tmp_te[C.TARGET].values, pt)
-            r["temporal"].update(train_seasons=[int(tmp_tr.season.min()), int(tmp_tr.season.max())],
-                                 test_season=int(max_season), n_train=int(len(tmp_tr)))
-            r["fit_seconds_total"] = round(time.time() - t0, 1)
-            results[variant][model] = r
-            log.info("%-10s %-13s random R2log=%.3f R2=%.3f MAE=%.0f | cv R2log=%.3f±%.3f | temporal R2log=%.3f (%.0fs)",
-                     variant, model, r["random_split"]["r2_log"], r["random_split"]["r2_eur"],
-                     r["random_split"]["mae_eur"], r["cv5"]["r2_log"]["mean"], r["cv5"]["r2_log"]["std"],
-                     r["temporal"]["r2_log"], r["fit_seconds_total"])
+        results[variant] = {model: evaluate_model(model, variant, hp[model][variant], train, sp, lmap, max_season)
+                            for model in MODELS}
 
     # naive reference: "the value stays what it was >= 6 months ago" (random-split test rows)
-    te = train.iloc[idx_te]
+    te = train.iloc[sp["idx_te"]]
     has_prev = te.prev_value_eur.notna().values
     results["naive_prev_value"] = {
         "random_split": metrics(te[C.TARGET].values[has_prev], te.prev_value_eur.values[has_prev]),
@@ -133,7 +166,7 @@ def xgb_importance(pipe) -> dict:
 
 
 # ---------------------------------------------------------------------------
-def run() -> dict:
+def run(use_tuned: bool = True) -> dict:
     t_start = time.time()
     C.ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     players = pd.read_parquet(C.PLAYERS_FEATURES_PATH)
@@ -144,7 +177,10 @@ def run() -> dict:
     train = players[~players.low_minutes].reset_index(drop=True)
     log.info("training rows (>= %d min): %d of %d app players", C.MIN_MINUTES_TRAIN, len(train), len(players))
 
-    results = evaluate_all(train, panel, lmap, max_season)
+    hp = load_hyperparameters(use_tuned)
+    tuned_used = use_tuned and BEST_PARAMS_PATH.exists()
+    log.info("hyperparameters: %s", "tuned (best_params.json)" if tuned_used else "defaults")
+    results = evaluate_all(train, panel, lmap, max_season, hp)
 
     best = max(MODELS, key=lambda m: results["full"][m]["cv5"]["r2_log"]["mean"])
     log.info("best model (CV R2 log, full variant): %s", best)
@@ -162,15 +198,15 @@ def run() -> dict:
     preds = players[["player_id", C.TARGET, "low_minutes"]].copy()
     importance = {}
     for variant in C.VARIANTS:
-        pipe = build_pipeline(best, variant, lmap).fit(train, y_log)
+        pipe = build_pipeline(best, variant, lmap, hp[best][variant]).fit(train, y_log)
         joblib.dump(pipe, C.ARTIFACTS_DIR / f"model_{variant}.joblib", compress=3)
         if best != "xgboost":   # SHAP explanations always use the XGBoost pipeline
-            joblib.dump(build_pipeline("xgboost", variant, lmap).fit(train, y_log),
+            joblib.dump(build_pipeline("xgboost", variant, lmap, hp["xgboost"][variant]).fit(train, y_log),
                         C.ARTIFACTS_DIR / f"xgb_{variant}.joblib", compress=3)
         oof = np.empty(len(train))
         fold_pipes = []
         for f_tr, f_te in folds:
-            fp = build_pipeline(best, variant, lmap).fit(train.iloc[f_tr], y_log[f_tr])
+            fp = build_pipeline(best, variant, lmap, hp[best][variant]).fit(train.iloc[f_tr], y_log[f_tr])
             oof[f_te] = np.expm1(fp.predict(train.iloc[f_te]))
             fold_pipes.append(fp)
         joblib.dump({"model": best, "pipelines": fold_pipes, "fold_by_player": fold_by_player},
@@ -233,6 +269,8 @@ def run() -> dict:
         },
         "best_model": best,
         "selection_rule": "highest mean 5-fold CV R² (log scale), full variant",
+        "hyperparameters": {"source": "best_params.json (ml/tune.py, Optuna)" if tuned_used else "defaults",
+                            "params": hp},
         "dataset": {"n_train": int(len(train)), "n_players_app": int(len(players)),
                     "min_minutes": C.MIN_MINUTES_TRAIN, "latest_season": max_season},
         "results": results,
@@ -245,5 +283,9 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--default-params", action="store_true",
+                    help="ignore ml/artifacts/best_params.json and use the hand-picked defaults")
+    args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    run()
+    run(use_tuned=not args.default_params)

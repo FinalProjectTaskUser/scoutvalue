@@ -128,14 +128,19 @@ def test_undervalued_filters_change_results(page):
     default = first_names(page)
     low_badge = page.locator("tbody span[title^='< 300']")             # "ცოტა წუთი" marker
     assert default and low_badge.count() == 0                         # low minutes hidden by default
+    rows = page.locator("tbody tr a.font-semibold")
+    before = rows.all_inner_texts()
     page.get_by_role("radio", name="U21").click()
+    expect(rows).not_to_have_text(before)      # waits for the re-fetched list (no race)
     u21 = first_names(page)
     assert u21 != default
     assert "age_max=21" in page.url
+    before = rows.all_inner_texts()
     page.get_by_label("ცოტა წუთის (< 300) მქონე ფეხბურთელების ჩართვა", exact=False).check()
     page.get_by_role("radio", name="ნებისმიერი").last.click()   # minimum value: any
     page.wait_for_load_state("networkidle")
     assert "low_minutes=1" in page.url and "value_min=0" in page.url
+    expect(rows).not_to_have_text(before)
     assert first_names(page) != u21
     assert low_badge.count() > 0
     assert page.console_errors == []
@@ -165,6 +170,34 @@ def test_calculator_valid_submit(page):
     page.fill("#f-prev_value_eur", "1.5")
     page.get_by_role("button", name="ღირებულების შეფასება").click()
     expect(variant).to_contain_text("სრული მოდელი")
+    assert page.console_errors == []
+
+
+def test_confidence_range_player_calculator_undervalued(page):
+    """80 % prediction interval: player page (text + gauge band), table, calculator, strong filter."""
+    pid = star_id()
+    p = api(f"/players/{pid}")
+    assert p["predicted_low_eur"] < p["predicted_value_eur"] < p["predicted_high_eur"]
+    goto(page, f"/player/{pid}")
+    rng = page.get_by_test_id("interval-range").first
+    expect(rng).to_contain_text("სანდოობის დიაპაზონი (80%)")
+    expect(rng).to_contain_text(re.compile(r"€[\d.]+–[\d.]+ მლნ"))
+    expect(page.get_by_test_id("gauge-interval")).to_be_visible()
+    # calculator result shows the range around the estimate
+    goto(page, "/predict")
+    page.get_by_role("button", name="ღირებულების შეფასება").click()
+    expect(page.get_by_test_id("interval-range")).to_contain_text("სანდოობის დიაპაზონი (80%)")
+    # search table: small range under the model estimate
+    goto(page, "/")
+    assert page.get_by_test_id("table-interval").count() > 0
+    # undervalued: "strong signal only" keeps players whose actual value is below the range
+    goto(page, "/undervalued")
+    page.get_by_test_id("strong-only").check()
+    page.wait_for_load_state("networkidle")
+    assert "strong=1" in page.url
+    strong = api("/undervalued?strong_only=true&limit=50")
+    assert strong and all(i["market_value_eur"] < i["predicted_low_eur"] for i in strong)
+    expect(page.locator("tbody tr a.font-semibold")).to_have_text([i["name"] for i in strong])
     assert page.console_errors == []
 
 

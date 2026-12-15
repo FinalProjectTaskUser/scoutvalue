@@ -77,6 +77,7 @@ export function UndervaluedPage() {
   if (get("league_id")) q.league_id = get("league_id");
   q.value_min = get("value_min") || VALUE_MIN_DEFAULT;
   if (get("low_minutes") === "1") q.include_low_minutes = "true";
+  if (get("strong") === "1") q.strong_only = "true";
   const res = useApi(() => api.undervalued(q), [JSON.stringify(q)]);
   const positions = meta.data?.positions?.length ? meta.data.positions : Object.keys(POSITION_KA);
 
@@ -110,7 +111,22 @@ export function UndervaluedPage() {
           <Chips name="მინიმალური ღირებულება" options={VALUE_MIN_PRESETS} value={get("value_min") || VALUE_MIN_DEFAULT}
             onChange={(v) => set("value_min", v === VALUE_MIN_DEFAULT ? "" : v)} />
         </div>
-        <div className="flex items-end">
+        <div className="flex flex-col justify-end gap-3">
+          <label className="inline-flex items-start gap-2.5 text-[13.5px] text-ink-2 cursor-pointer select-none max-w-md">
+            <input
+              type="checkbox"
+              data-testid="strong-only"
+              className="mt-0.5 h-4 w-4 accent-turf-800 dark:accent-[#63D485]"
+              checked={get("strong") === "1"}
+              onChange={(e) => set("strong", e.target.checked ? "1" : "")}
+            />
+            <span>
+              მხოლოდ ძლიერი სიგნალი
+              <span className="block text-[12px] text-ink-3">
+                ფაქტობრივი ღირებულება მოდელის 80%-იანი სანდოობის დიაპაზონის ქვედა ზღვარზე დაბალია, ე.ი. სხვაობა მოდელის ჩვეულებრივ ცდომილებას აღემატება
+              </span>
+            </span>
+          </label>
           <label className="inline-flex items-start gap-2.5 text-[13.5px] text-ink-2 cursor-pointer select-none max-w-md">
             <input
               type="checkbox"

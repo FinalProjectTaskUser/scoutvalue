@@ -18,7 +18,8 @@ def test_list_default(client, features):
     item = body["items"][0]
     assert set(item) == {"player_id", "name", "age", "position", "club_name", "league_name",
                          "market_value_eur", "predicted_value_eur", "diff_pct", "status", "image_url",
-                         "low_minutes"}
+                         "low_minutes", "predicted_low_eur", "predicted_high_eur", "interval_level",
+                         "outside_interval"}
     values = [i["market_value_eur"] for i in body["items"]]  # default: value desc
     assert values == sorted(values, reverse=True)
     assert values[0] == features["market_value_eur"].max()

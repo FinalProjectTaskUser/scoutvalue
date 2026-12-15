@@ -77,7 +77,10 @@ def explain_player(
     # predicted_value_eur == listed_predicted_value_eur (asserted in tests/test_real_model.py).
     return {"player_id": player_id, **explanation,
             "listed_predicted_value_eur": detail["predicted_value_eur"],
-            "prediction_type": detail["prediction_type"]}
+            "prediction_type": detail["prediction_type"],
+            "predicted_low_eur": detail["predicted_low_eur"],
+            "predicted_high_eur": detail["predicted_high_eur"],
+            "interval_level": detail["interval_level"]}
 
 
 @router.get("/{player_id}/similar", response_model=list[SimilarPlayer],

@@ -100,3 +100,26 @@ def test_predict_real_variants(real_client):
     # stronger league -> higher value (sanity check of the model + league lookup)
     weak = real_client.post(f"{API}/predict", json={**base, "league_id": "SC1"}).json()
     assert calc["predicted_value_eur"] > weak["predicted_value_eur"]
+
+
+def test_real_intervals(real_client):
+    """Conformal ranges from ml/intervals.py reach the API (players + calculator)."""
+    items = real_client.get(f"{API}/players", params={"page_size": 50}).json()["items"]
+    with_range = [i for i in items if i["predicted_low_eur"] is not None]
+    if not with_range:
+        pytest.skip("intervals.parquet missing or stale - run `python -m ml.intervals`")
+    for i in with_range:
+        assert i["predicted_low_eur"] <= i["predicted_value_eur"] <= i["predicted_high_eur"]
+        assert i["interval_level"] == 0.8
+    strong = real_client.get(f"{API}/undervalued", params={"strong_only": True}).json()
+    assert all(i["market_value_eur"] < i["predicted_low_eur"] for i in strong)
+    base = {"age": 23, "position": "Attack", "league_id": "GB1", "minutes": 2400,
+            "appearances": 30, "goals": 12, "assists": 7}
+    calc = real_client.post(f"{API}/predict", json=base).json()
+    full = real_client.post(f"{API}/predict", json={**base, "prev_value_eur": 3e7}).json()
+    for b in (calc, full):
+        assert b["predicted_low_eur"] < b["predicted_value_eur"] < b["predicted_high_eur"]
+    rel = lambda b: (b["predicted_high_eur"] - b["predicted_low_eur"]) / b["predicted_value_eur"]  # noqa: E731
+    assert rel(calc) > rel(full)          # no valuation history -> much wider range
+    meta = real_client.get(f"{API}/meta").json()
+    assert 0.75 < meta["intervals"]["variants"]["full"]["coverage_80"] < 0.85

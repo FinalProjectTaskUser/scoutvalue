@@ -137,33 +137,51 @@ class GroupMedianImputer(BaseEstimator, TransformerMixin):
         return self.feature_names_out_
 
 
-def make_model(name: str):
-    """Regressors used in the study (target is log1p(market value))."""
+# Hand-picked hyperparameters used before tuning, and the fallback when
+# ml/artifacts/best_params.json is absent.  ml/tune.py searches around them.
+DEFAULT_PARAMS = {
+    "linear": {},
+    "random_forest": {"n_estimators": 300, "min_samples_leaf": 2, "max_features": 0.5},
+    "xgboost": {"n_estimators": 700, "learning_rate": 0.04, "max_depth": 6, "min_child_weight": 3,
+                "subsample": 0.8, "colsample_bytree": 0.8, "reg_lambda": 1.0},
+}
+
+
+def make_model(name: str, params: dict | None = None):
+    """Regressors used in the study (target is log1p(market value)).
+
+    params: hyperparameters that override DEFAULT_PARAMS[name] (e.g. tuned by ml/tune.py)."""
+    if name not in DEFAULT_PARAMS:
+        raise ValueError(f"unknown model {name}")
+    kw = {**DEFAULT_PARAMS[name], **(params or {})}
     if name == "linear":
-        return LinearRegression()
+        return LinearRegression(**kw)
     if name == "random_forest":
-        return RandomForestRegressor(n_estimators=300, min_samples_leaf=2, max_features=0.5,
-                                     n_jobs=C.N_JOBS, random_state=C.RANDOM_STATE)
-    if name == "xgboost":
-        return XGBRegressor(n_estimators=700, learning_rate=0.04, max_depth=6, min_child_weight=3,
-                            subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,
-                            tree_method="hist", n_jobs=C.N_JOBS, random_state=C.RANDOM_STATE)
-    raise ValueError(f"unknown model {name}")
+        return RandomForestRegressor(**kw, n_jobs=C.N_JOBS, random_state=C.RANDOM_STATE)
+    return XGBRegressor(**kw, tree_method="hist", n_jobs=C.N_JOBS, random_state=C.RANDOM_STATE)
 
 
-def build_pipeline(model_name: str, variant: str, league_strength_map: dict | None = None) -> Pipeline:
+def build_preprocessor(variant: str, league_strength_map: dict | None = None) -> Pipeline:
+    """Preprocessing shared by every model: features -> impute -> encode."""
     num_cols = engineered_numeric(variant)
     ct = ColumnTransformer(
         [("num", StandardScaler(), num_cols),
          ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), C.CATEGORICAL_INPUTS)],
         verbose_feature_names_out=True,
     )
-    pipe = Pipeline([
+    pre = Pipeline([
         ("features", FeatureBuilder(variant=variant, league_strength_map=league_strength_map)),
         ("impute", GroupMedianImputer(columns=num_cols, group_col="position")),
         ("encode", ct),
-        ("model", make_model(model_name)),
     ])
+    pre.set_output(transform="pandas")
+    return pre
+
+
+def build_pipeline(model_name: str, variant: str, league_strength_map: dict | None = None,
+                   params: dict | None = None) -> Pipeline:
+    pipe = Pipeline([*build_preprocessor(variant, league_strength_map).steps,
+                     ("model", make_model(model_name, params))])
     pipe.set_output(transform="pandas")
     return pipe
 

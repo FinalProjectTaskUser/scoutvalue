@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import type { PlayerSummary } from "../api/types";
-import { age, money, pctCapped } from "../lib/format";
+import { age, levelPct, money, moneyRange, pctCapped } from "../lib/format";
 import { positionKa } from "../lib/labels";
 import { Avatar } from "./Avatar";
 import { StatusBadge } from "./StatusBadge";
@@ -114,7 +114,18 @@ export function PlayerTable({ items, sort, order, onSort, caption }: Props) {
               <td className="px-2.5 py-2.5 text-ink-2 hidden sm:table-cell">{positionKa(p.position)}</td>
               <td className="px-2.5 py-2.5 text-right tnum hidden sm:table-cell">{age(p.age)}</td>
               <td className="px-2.5 py-2.5 text-right tnum font-medium whitespace-nowrap hidden sm:table-cell">{money(p.market_value_eur)}</td>
-              <td className="px-2.5 py-2.5 text-right tnum font-medium text-model whitespace-nowrap hidden sm:table-cell">{money(p.predicted_value_eur)}</td>
+              <td className="px-2.5 py-2.5 text-right tnum font-medium text-model whitespace-nowrap hidden sm:table-cell">
+                {money(p.predicted_value_eur)}
+                {p.predicted_low_eur != null && p.predicted_high_eur != null && (
+                  <div
+                    data-testid="table-interval"
+                    className="text-[11.5px] leading-4 font-normal text-ink-3"
+                    title={`სანდოობის დიაპაზონი (${levelPct(p.interval_level)})`}
+                  >
+                    {moneyRange(p.predicted_low_eur, p.predicted_high_eur)}
+                  </div>
+                )}
+              </td>
               <td className="px-2.5 py-2.5 hidden 2xl:table-cell">
                 {p.market_value_eur && p.predicted_value_eur ? (
                   <ValueGauge actual={p.market_value_eur} predicted={p.predicted_value_eur} domain={[p.market_value_eur / 3, p.market_value_eur * 3]} />

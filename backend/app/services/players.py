@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from ..errors import PLAYER_NOT_FOUND, ApiError
 from ..models import Club, League, Player, PlayerStats, Prediction, Valuation
+from ..schemas import outside_interval
 from ..text_utils import search_terms
 
 # Columns of PlayerSummary in response order
@@ -29,6 +30,9 @@ SUMMARY_COLUMNS = (
     Prediction.status,
     Player.image_url,
     PlayerStats.low_minutes,
+    Prediction.pred_low_eur.label("predicted_low_eur"),
+    Prediction.pred_high_eur.label("predicted_high_eur"),
+    Prediction.interval_level,
 )
 
 # Extra columns for PlayerDetail (and the ML feature row)
@@ -119,6 +123,9 @@ def apply_filters(stmt: Select, f: dict[str, Any]) -> Select:
         stmt = stmt.where(Player.market_value_eur <= f["value_max"])
     if f.get("status"):
         stmt = stmt.where(Prediction.status == f["status"])
+    if f.get("below_interval"):
+        # strong signal: the actual value is below the whole prediction interval
+        stmt = stmt.where(Player.market_value_eur < Prediction.pred_low_eur)
     if f.get("exclude_low_minutes"):
         # < 300 minutes: not used for training, prediction much less reliable
         low = select(PlayerStats.player_id).where(PlayerStats.low_minutes.is_(True))
@@ -128,7 +135,7 @@ def apply_filters(stmt: Select, f: dict[str, Any]) -> Select:
 
 def count_players(db: Session, filters: dict[str, Any]) -> int:
     stmt = select(func.count()).select_from(Player)
-    if filters.get("status"):  # only this filter needs the predictions join
+    if filters.get("status") or filters.get("below_interval"):  # need the predictions join
         stmt = stmt.outerjoin(Prediction, Prediction.player_id == Player.player_id)
     return db.scalar(apply_filters(stmt, filters)) or 0
 
@@ -144,7 +151,15 @@ def list_players(
         .limit(page_size)
         .offset((page - 1) * page_size)
     )
-    return [dict(r._mapping) for r in db.execute(stmt)]
+    return [_as_dict(r) for r in db.execute(stmt)]
+
+
+def _as_dict(row) -> dict[str, Any]:
+    """Result row -> dict, plus the derived `outside_interval` flag."""
+    d = dict(row._mapping)
+    d["outside_interval"] = outside_interval(
+        d.get("market_value_eur"), d.get("predicted_low_eur"), d.get("predicted_high_eur"))
+    return d
 
 
 def get_summaries(db: Session, ids: Sequence[int]) -> dict[int, dict[str, Any]]:
@@ -152,7 +167,7 @@ def get_summaries(db: Session, ids: Sequence[int]) -> dict[int, dict[str, Any]]:
     if not ids:
         return {}
     rows = db.execute(summary_query().where(Player.player_id.in_(list(ids))))
-    return {r.player_id: dict(r._mapping) for r in rows}
+    return {r.player_id: _as_dict(r) for r in rows}
 
 
 def get_detail(db: Session, player_id: int, with_history: bool = True) -> dict[str, Any]:
@@ -160,7 +175,7 @@ def get_detail(db: Session, player_id: int, with_history: bool = True) -> dict[s
     row = db.execute(detail_query().where(Player.player_id == player_id)).first()
     if row is None:
         raise ApiError(404, PLAYER_NOT_FOUND)
-    data = dict(row._mapping)
+    data = _as_dict(row)
     if with_history:
         hist = db.execute(
             select(Valuation.date, Valuation.value_eur)
@@ -176,5 +191,6 @@ def feature_row(detail: dict[str, Any]) -> dict[str, Any]:
     # MLService reindexes to model.feature_names, so extra keys are harmless;
     # we only remove outputs of the model itself and presentation-only fields.
     drop = {"predicted_value_eur", "diff_pct", "status", "prediction_type", "image_url",
-            "valuation_history"}
+            "valuation_history", "predicted_low_eur", "predicted_high_eur", "interval_level",
+            "outside_interval"}
     return {k: v for k, v in detail.items() if k not in drop}

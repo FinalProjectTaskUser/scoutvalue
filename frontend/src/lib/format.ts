@@ -12,6 +12,24 @@ export function money(v: number | null | undefined): string {
   return `${sign}€${nf0.format(a)}`;
 }
 
+/**
+ * Money range with the unit written once when both ends share it:
+ * "€8.1–12.9 მლნ", "€850 ათ.–€1.2 მლნ".  Returns "" when a bound is missing.
+ */
+export function moneyRange(lo: number | null | undefined, hi: number | null | undefined): string {
+  if (lo == null || hi == null || !Number.isFinite(lo) || !Number.isFinite(hi)) return "";
+  const a = money(lo), b = money(hi);
+  const unit = (s: string) => s.replace(/^[^ ]+ ?/, "");
+  const ua = unit(a), ub = unit(b);
+  if (ua && ua === ub) return `${a.slice(0, a.length - ua.length - 1)}–${b.slice(1)}`;
+  return `${a}–${b}`;
+}
+
+/** 0.8 -> "80%" */
+export function levelPct(level: number | null | undefined): string {
+  return `${Math.round((level ?? 0.8) * 100)}%`;
+}
+
 /** Signed money for SHAP impacts: "+€1.2 მლნ" / "−€300 ათ." */
 export function moneySigned(v: number): string {
   return v > 0 ? `+${money(v)}` : money(v);
