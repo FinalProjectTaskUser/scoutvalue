@@ -5,6 +5,32 @@ See `PLAN.md` for the architecture, data contract and REST API, `reports/ml_summ
 data & model results, `docs/QA_REPORT.md` for the final QA pass and `docs/TEST_SCENARIOS.md`
 for the manual test scenarios (Georgian).
 
+**Live demo:** https://scoutvalue.onrender.com (free Render instance — the first visit after
+15 minutes of inactivity takes ~50 s to wake up). API docs: https://scoutvalue.onrender.com/docs
+
+## Online deployment (Render)
+
+* `render.yaml` is a Render Blueprint: one Docker web service (`scoutvalue`) + one PostgreSQL 16
+  database (`scoutvalue-db`), both free plan, Frankfurt. `DATABASE_URL` is wired by Render
+  (`fromDatabase`), so no credentials are stored in Git.
+* The root `Dockerfile` builds a **single service**: stage 1 builds the React app, stage 2 runs
+  FastAPI, which serves both `/api/v1` and the built UI (any non-API path falls back to
+  `index.html`, so links like `/player/123` work on refresh). On start it loads
+  `data/processed` into Postgres (`LOAD_DB_ON_START=1`) and binds to Render's `$PORT`.
+* Memory: SHAP values are computed with XGBoost's built-in TreeSHAP
+  (`booster.predict(..., pred_contribs=True)`, identical to `shap.TreeExplainer`), so the
+  `shap` library is not loaded by the API; peak RSS ~353 MB, within the 512 MB free instance.
+* Redeploy after a push: Render dashboard → `scoutvalue` → *Manual Deploy* (the repo is read by
+  its public URL, so pushes do not trigger deploys automatically).
+* Local development still uses `docker-compose.yml` (separate db / backend / nginx frontend).
+
+## Light / dark theme
+
+The UI follows the operating-system colour scheme by default; the sun/moon button next to the
+logo switches theme and the choice is remembered in the browser (`localStorage` key `sv-theme`).
+Colours are CSS variables (`frontend/src/index.css`), charts read them via `useChartColors()`
+(`frontend/src/lib/theme.tsx`). Screenshots of both themes: `docs/screenshots/final/dark/`.
+
 ## Quick start
 
 | Requirement | Version |
@@ -114,7 +140,8 @@ cd backend && uvicorn app.main:app --port 8000
 ```bash
 cd backend && python -m pytest          # 168 tests: SQLite + synthetic fixtures + fake model, plus real-model tests
 cd .. && python -m pytest ml/tests      # 40 tests on the real artifacts
-python -m pytest frontend/e2e           # 21 Playwright E2E tests; needs API on :8000 and `npm run dev` on :5173
+python -m pytest frontend/e2e           # 22 Playwright E2E tests; needs API on :8000 and `npm run dev` on :5173
+                                        # (or E2E_BASE=http://127.0.0.1:8000 when the API serves the built UI)
                                         # (pip install playwright && python -m playwright install chromium)
 ```
 
