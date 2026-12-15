@@ -149,7 +149,10 @@ export function Layout() {
       <div className="hidden lg:block bg-turf-900">
       <aside className="flex flex-col text-chalk sticky top-0 h-screen">
         <div className="px-6 pt-7 pb-6">
-          <Brand />
+          <div className="flex items-center justify-between -mr-2">
+            <Brand />
+            <ThemeToggle compact />
+          </div>
           <p className="mt-2 text-[12.5px] leading-5 text-chalk/65">
             ფეხბურთელის საბაზრო ღირებულების შეფასება სკაუტებისა და კლუბებისთვის
           </p>
@@ -179,7 +182,6 @@ export function Layout() {
           </ul>
         </nav>
         <div className="px-6 space-y-2">
-          <ThemeToggle />
           <ServerStatus />
         </div>
         <div className="px-4 pt-3 -mb-1 overflow-hidden h-[120px]">
