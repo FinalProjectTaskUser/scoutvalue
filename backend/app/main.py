@@ -8,9 +8,9 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from . import config
 from .errors import install_error_handlers
@@ -47,6 +47,23 @@ for router in ALL_ROUTERS:
     app.include_router(router, prefix=config.API_PREFIX)
 
 
-@app.get("/", include_in_schema=False)
-def root() -> RedirectResponse:
-    return RedirectResponse("/docs")
+if config.FRONTEND_DIST.is_dir():
+    # Single-service deployment (e.g. Render): the built React app is served by the API
+    # itself, so the UI and /api/v1 share one origin. Any non-API path falls back to
+    # index.html so client-side routes such as /player/123 survive a page refresh.
+    _dist = config.FRONTEND_DIST.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str) -> FileResponse:
+        if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+            raise HTTPException(status_code=404)
+        candidate = (_dist / full_path).resolve()
+        if full_path and candidate.is_file() and _dist in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(_dist / "index.html")
+
+else:
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        return RedirectResponse("/docs")

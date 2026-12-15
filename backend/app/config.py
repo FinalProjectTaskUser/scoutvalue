@@ -42,3 +42,7 @@ CORS_ORIGINS: list[str] = [
 SKIP_ML: bool = os.getenv("SKIP_ML", "0") == "1"
 
 API_PREFIX = "/api/v1"
+
+# Built React app (frontend/dist). When it exists, the API also serves the UI
+# (single-service deployment, see Dockerfile at the repository root).
+FRONTEND_DIST: Path = Path(os.getenv("FRONTEND_DIST", REPO_ROOT / "frontend" / "dist"))
