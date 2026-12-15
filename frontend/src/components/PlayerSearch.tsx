@@ -62,7 +62,7 @@ export function PlayerSearch({ label, value, onChange, excludeId, accent = "#2F5
     return (
       <div>
         <span className="field-label">{label}</span>
-        <div className="flex items-center gap-3 h-14 px-3 rounded-md border border-line-strong bg-white" style={{ boxShadow: `inset 4px 0 0 ${accent}` }}>
+        <div className="flex items-center gap-3 h-14 px-3 rounded-md border border-line-strong bg-surface" style={{ boxShadow: `inset 4px 0 0 ${accent}` }}>
           <Avatar name={value.name} src={value.image_url} size={34} />
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate">{value.name}</div>
@@ -116,7 +116,7 @@ export function PlayerSearch({ label, value, onChange, excludeId, accent = "#2F5
         }}
       />
       {showList && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full bg-white border border-line rounded-md shadow-lg max-h-80 overflow-auto py-1">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full bg-surface border border-line rounded-md shadow-lg dark:shadow-black/40 max-h-80 overflow-auto py-1">
           {loading && <li className="px-3 py-2 text-[13px] text-ink-3">იძებნება…</li>}
           {!loading && failed && <li className="px-3 py-2 text-[13px] text-over">ძიება ვერ შესრულდა — სერვერი მიუწვდომელია</li>}
           {!loading && !failed && items.length === 0 && <li className="px-3 py-2 text-[13px] text-ink-3">ვერაფერი მოიძებნა „{text}“</li>}
@@ -132,7 +132,7 @@ export function PlayerSearch({ label, value, onChange, excludeId, accent = "#2F5
                   choose(p);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${i === active ? "bg-paper" : ""}`}
+                className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${i === active ? "bg-paper dark:bg-fair-soft" : ""}`}
               >
                 <Avatar name={p.name} src={p.image_url} size={28} />
                 <div className="min-w-0 flex-1">

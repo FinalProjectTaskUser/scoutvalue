@@ -204,7 +204,7 @@ export function PredictPage() {
                 <div role="radiogroup" aria-label="ლიგის მითითების ხერხი" className="inline-flex rounded-md border border-line-strong p-0.5 mb-2 bg-paper">
                   {(["list", "custom"] as const).map((m) => (
                     <button key={m} type="button" role="radio" aria-checked={leagueMode === m} onClick={() => setLeagueMode(m)}
-                      className={`h-8 px-3 rounded text-[13px] ${leagueMode === m ? "bg-white shadow-sm font-semibold text-ink" : "text-ink-2"}`}>
+                      className={`h-8 px-3 rounded text-[13px] ${leagueMode === m ? "bg-surface dark:bg-fair-soft shadow-sm font-semibold text-ink" : "text-ink-2"}`}>
                       {m === "list" ? "სიიდან" : "სიძლიერის მითითება"}
                     </button>
                   ))}

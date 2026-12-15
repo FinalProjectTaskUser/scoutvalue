@@ -28,9 +28,9 @@ export function ValueGauge({ actual, predicted, domain, variant = "mini" }: Prop
       <div className="relative w-[112px] h-4 shrink-0" role="img" aria-label={label}>
         <div className="absolute left-0 right-0 top-[7.5px] h-px bg-line" />
         <div className="absolute top-[3px] h-[10px] rounded-sm bg-fair-soft" style={{ left: `${b0}%`, width: `${b1 - b0}%` }} />
-        <div className="absolute top-[7px] h-[2px]" style={{ left: `${Math.min(xa, xp)}%`, width: `${Math.abs(xp - xa)}%`, background: up ? "#2F5BD3" : "#B4400E" }} />
-        <div className="absolute top-[3px] -ml-[5px] w-[10px] h-[10px] rounded-full bg-white border-2 border-ink" style={{ left: `${xa}%` }} />
-        <div className="absolute top-[3px] -ml-[5px] w-[10px] h-[10px] rounded-full bg-model ring-2 ring-white" style={{ left: `${xp}%` }} />
+        <div className="absolute top-[7px] h-[2px]" style={{ left: `${Math.min(xa, xp)}%`, width: `${Math.abs(xp - xa)}%`, background: up ? "rgb(var(--model))" : "rgb(var(--over))" }} />
+        <div className="absolute top-[3px] -ml-[5px] w-[10px] h-[10px] rounded-full bg-surface border-2 border-ink" style={{ left: `${xa}%` }} />
+        <div className="absolute top-[3px] -ml-[5px] w-[10px] h-[10px] rounded-full bg-model ring-2 ring-surface" style={{ left: `${xp}%` }} />
       </div>
     );
   }
@@ -43,11 +43,11 @@ export function ValueGauge({ actual, predicted, domain, variant = "mini" }: Prop
         {/* fair band */}
         <div className="absolute top-[22px] h-5 rounded bg-fair-soft border border-line" style={{ left: `${b0}%`, width: `${b1 - b0}%` }} title="±20% — სამართლიანი ფასის დიაპაზონი" />
         {/* connector */}
-        <div className="absolute top-[31px] h-[2px]" style={{ left: `${Math.min(xa, xp)}%`, width: `${Math.abs(xp - xa)}%`, background: up ? "#2F5BD3" : "#B4400E" }} />
+        <div className="absolute top-[31px] h-[2px]" style={{ left: `${Math.min(xa, xp)}%`, width: `${Math.abs(xp - xa)}%`, background: up ? "rgb(var(--model))" : "rgb(var(--over))" }} />
         {/* actual marker */}
-        <div className="absolute top-[24px] -ml-2 w-4 h-4 rounded-full bg-white border-[3px] border-ink" style={{ left: `${xa}%` }} />
+        <div className="absolute top-[24px] -ml-2 w-4 h-4 rounded-full bg-surface border-[3px] border-ink" style={{ left: `${xa}%` }} />
         {/* predicted marker */}
-        <div className="absolute top-[24px] -ml-2 w-4 h-4 rounded-full bg-model ring-2 ring-white" style={{ left: `${xp}%` }} />
+        <div className="absolute top-[24px] -ml-2 w-4 h-4 rounded-full bg-model ring-2 ring-surface" style={{ left: `${xp}%` }} />
         {/* labels */}
         <div className="absolute top-0 text-[12px] text-ink-2 whitespace-nowrap -translate-x-1/2" style={{ left: `${xa}%` }}>
           ფაქტობრივი

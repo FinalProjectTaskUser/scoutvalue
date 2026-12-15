@@ -214,3 +214,24 @@ def test_mobile_390_has_no_horizontal_overflow(browser, path):
     overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     ctx.close()
     assert overflow <= 0, f"{path}: page is {overflow}px wider than the viewport"
+
+
+# ------------------------------------------------------------------ theme
+def test_theme_follows_os_and_toggle_is_remembered(browser):
+    """Default follows prefers-color-scheme; the sidebar toggle switches and persists in localStorage."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ka-GE", color_scheme="dark")
+    pg = ctx.new_page()
+    pg.route(f"**/{PHOTO_HOST}/**", lambda route: route.abort())
+    goto(pg, "/")
+    html = pg.locator("html")
+    expect(html).to_have_class(re.compile(r"\bdark\b"))
+    toggle = pg.get_by_role("button", name="ღია თემა")
+    expect(toggle).to_be_visible()
+    toggle.click()
+    expect(html).not_to_have_class(re.compile(r"\bdark\b"))
+    assert pg.evaluate("localStorage.getItem('sv-theme')") == "light"
+    goto(pg, "/about")  # full reload: the stored choice wins over the dark OS setting, before React mounts
+    expect(html).not_to_have_class(re.compile(r"\bdark\b"))
+    pg.get_by_role("button", name="მუქი თემა").click()
+    expect(html).to_have_class(re.compile(r"\bdark\b"))
+    ctx.close()

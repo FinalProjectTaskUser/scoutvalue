@@ -15,6 +15,16 @@ so it renders offline too.
 | `/predict` | კალკულატორი: custom player form; league from the 14 training leagues or a custom strength inside `/meta` `league_strength_range`, with a note that weaker leagues (e.g. Erovnuli Liga) are extrapolations; shows which model variant was used; client-side validation mirrors the backend |
 | `/about` | მოდელის შესახებ: the two model variants (full / stats-only) with their top features, LR / RF / XGBoost metrics (CV + temporal) from `/meta`, method, disclaimer |
 
+## Light / dark theme
+
+The theme follows the OS (`prefers-color-scheme`) by default. The sun/moon button in the sidebar (top bar on
+mobile; "ღია თემა" / "მუქი თემა") switches light ↔ dark and stores the choice in `localStorage` (`sv-theme`).
+An inline script in `index.html` sets the `dark` class on `<html>` before React mounts, so there is no flash.
+Palette colours are CSS variables (`src/index.css`: light on `:root`, dark on `html.dark`) used by
+`tailwind.config.js` (`darkMode: "class"`); Recharts colours come from `useChartColors()` in `src/lib/theme.tsx`.
+Dark/light screenshots: `THEMES=1 BLOCK_PHOTOS=1 python frontend/scripts/screenshots.py <base_url>` →
+`docs/screenshots/final/dark/`.
+
 ## Run without Docker
 
 ```bash

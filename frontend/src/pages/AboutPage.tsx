@@ -73,7 +73,7 @@ function MetricsTable({ m, variant }: { m: MetricsJson; variant: Variant }) {
               <tr key={k} className={`border-b border-line last:border-0 ${isBest ? "bg-model-soft/50" : ""}`}>
                 <th scope="row" className="px-5 lg:px-6 py-3 text-left font-semibold whitespace-nowrap">
                   {MODEL_KA[k] ?? k}
-                  {isBest && <span className="ml-2 text-[12px] font-medium text-model bg-white border border-model/30 rounded-full px-2 py-0.5">გამოყენებული</span>}
+                  {isBest && <span className="ml-2 text-[12px] font-medium text-model bg-surface border border-model/30 rounded-full px-2 py-0.5">გამოყენებული</span>}
                 </th>
                 <td className="px-3 py-3 text-right tnum whitespace-nowrap">
                   {r.cv5.r2_log.mean.toFixed(3)} <span className="text-ink-3 text-[12.5px]">± {r.cv5.r2_log.std.toFixed(3)}</span>
@@ -166,7 +166,7 @@ export function AboutPage() {
         lead="როგორ ითვლის ScoutValue ფეხბურთელის ღირებულებას და რამდენად ზუსტია შეფასება."
       />
 
-      <aside role="note" className="rounded-lg border border-turf-700/30 bg-turf-900 text-chalk p-5 lg:p-6 mb-6 max-w-4xl">
+      <aside role="note" className="rounded-lg border border-turf-700/30 dark:border-turf-600/40 bg-turf-900 text-chalk p-5 lg:p-6 mb-6 max-w-4xl">
         <p className="text-[16px] font-semibold">შეფასება სტატისტიკური ორიენტირია, არა ოფიციალური ფასი</p>
         <p className="text-[14px] leading-6 text-chalk/80 mt-1.5">
           მოდელი სწავლობს ისტორიულ მონაცემებზე და ვერ ითვალისწინებს ტრავმებს, აგენტის მოლაპარაკებებს, კლუბის ფინანსურ მდგომარეობას თუ
@@ -205,7 +205,7 @@ export function AboutPage() {
               <div role="radiogroup" aria-label="მოდელის ვარიანტი" className="inline-flex shrink-0 rounded-md border border-line-strong p-0.5 bg-paper">
                 {(["full", "stats_only"] as const).map((v) => (
                   <button key={v} type="button" role="radio" aria-checked={variant === v} onClick={() => setVariant(v)}
-                    className={`h-8 px-3 rounded text-[13px] whitespace-nowrap ${variant === v ? "bg-white shadow-sm font-semibold text-ink" : "text-ink-2"}`}>
+                    className={`h-8 px-3 rounded text-[13px] whitespace-nowrap ${variant === v ? "bg-surface dark:bg-fair-soft shadow-sm font-semibold text-ink" : "text-ink-2"}`}>
                     {v === "full" ? "სრული მოდელი" : "მხოლოდ სტატისტიკა"}
                   </button>
                 ))}
@@ -226,7 +226,7 @@ export function AboutPage() {
         <ol className="space-y-0 border-l-2 border-line ml-3">
           {STEPS.map(([t, d], i) => (
             <li key={t} className="relative pl-7 pb-6 last:pb-0">
-              <span className="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-white border-2 border-turf-700 text-[12px] font-bold text-turf-800 flex items-center justify-center tnum" aria-hidden="true">
+              <span className="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-surface border-2 border-turf-700 text-[12px] font-bold text-turf-800 dark:border-[#3E9A6C] dark:text-[#7FD49B] flex items-center justify-center tnum" aria-hidden="true">
                 {i + 1}
               </span>
               <h3 className="text-[15.5px] font-semibold leading-6">{t}</h3>

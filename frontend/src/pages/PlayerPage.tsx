@@ -198,7 +198,7 @@ function SimilarPanel({ id }: { id: string }) {
         <ul className="border-t border-line">
           {sim.data.map((s) => (
             <li key={s.player_id} className="border-b border-line last:border-0">
-              <Link to={`/player/${s.player_id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-paper/70">
+              <Link to={`/player/${s.player_id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-paper/70 dark:hover:bg-fair-soft/60">
                 <Avatar name={s.name} src={s.image_url} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[14px] font-semibold truncate">{s.name}</div>

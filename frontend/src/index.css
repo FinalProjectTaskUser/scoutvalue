@@ -5,16 +5,64 @@
 @tailwind utilities;
 
 @layer base {
+  /* Palette as RGB channels (see tailwind.config.js). Light = the original design. */
+  :root {
+    color-scheme: light;
+    --paper: 241 244 242;        /* #F1F4F2 */
+    --surface: 255 255 255;      /* cards, inputs */
+    --ink: 20 32 27;             /* #14201B */
+    --ink-2: 69 82 76;           /* #45524C */
+    --ink-3: 95 107 102;         /* #5F6B66 */
+    --line: 220 227 223;         /* #DCE3DF */
+    --line-strong: 195 204 199;  /* #C3CCC7 */
+    --model: 47 91 211;          /* #2F5BD3 */
+    --model-soft: 230 236 251;   /* #E6ECFB */
+    --under: 11 122 42;          /* #0B7A2A */
+    --under-soft: 227 244 230;   /* #E3F4E6 */
+    --over: 180 64 14;           /* #B4400E */
+    --over-soft: 252 237 228;    /* #FCEDE4 */
+    --fair: 78 90 85;            /* #4E5A55 */
+    --fair-soft: 236 239 237;    /* #ECEFED */
+    --caution: 122 82 0;         /* #7A5200 */
+    --caution-soft: 255 244 214; /* #FFF4D6 */
+    --caution-line: 235 208 143; /* #EBD08F */
+    --skeleton: 227 233 229;     /* #E3E9E5 */
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2345524C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  /* Dark: green-tinted charcoal, so the turf sidebar still reads as the brand. */
+  html.dark {
+    color-scheme: dark;
+    --paper: 13 20 17;           /* #0D1411 */
+    --surface: 21 31 27;         /* #151F1B */
+    --ink: 228 236 231;          /* #E4ECE7 */
+    --ink-2: 182 195 188;        /* #B6C3BC */
+    --ink-3: 150 164 157;        /* #96A49D */
+    --line: 40 54 48;            /* #283630 */
+    --line-strong: 62 79 72;     /* #3E4F48 */
+    --model: 133 165 250;        /* #85A5FA */
+    --model-soft: 30 43 79;      /* #1E2B4F */
+    --under: 99 212 133;         /* #63D485 */
+    --under-soft: 20 54 35;      /* #143623 */
+    --over: 255 153 108;         /* #FF996C */
+    --over-soft: 64 33 20;       /* #402114 */
+    --fair: 190 202 196;         /* #BECAC4 */
+    --fair-soft: 38 51 45;       /* #26332D */
+    --caution: 238 196 104;      /* #EEC468 */
+    --caution-soft: 52 42 16;    /* #342A10 */
+    --caution-line: 110 88 36;   /* #6E5824 */
+    --skeleton: 34 46 41;        /* #222E29 */
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23B6C3BC' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
   html {
     font-family: "Noto Sans Georgian Variable", system-ui, sans-serif;
-    color: theme("colors.ink.DEFAULT");
-    background: theme("colors.paper");
+    color: rgb(var(--ink));
+    background: rgb(var(--paper));
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   body { min-height: 100vh; }
   :focus-visible {
-    outline: 2px solid theme("colors.model.DEFAULT");
+    outline: 2px solid rgb(var(--model));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -29,22 +77,22 @@
   .figure { font-stretch: 80%; font-weight: 700; font-variant-numeric: lining-nums; }
   .tnum { font-variant-numeric: tabular-nums; }
 
-  .panel { @apply bg-white border border-line rounded-lg; }
+    .panel { @apply bg-surface border border-line rounded-lg; }
   .panel-title { @apply text-[15px] font-semibold text-ink; }
   .hint { @apply text-[13px] text-ink-3 leading-5; }
 
   .field-label { @apply block text-[13px] font-medium text-ink-2 mb-1; }
   .input {
-    @apply w-full h-10 rounded-md border border-line-strong bg-white px-3 text-[14px] text-ink placeholder:text-ink-3
+    @apply w-full h-10 rounded-md border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-3
       focus:border-model focus:outline-none focus:ring-2 focus:ring-model/25;
   }
   .input[aria-invalid="true"] { @apply border-over ring-2 ring-over/20; }
-  select.input { @apply pr-7 appearance-none bg-no-repeat text-ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2345524C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); background-position: right 0.55rem center; }
+  select.input { @apply pr-7 appearance-none bg-no-repeat text-ellipsis; background-image: var(--select-arrow); background-position: right 0.55rem center; }
 
   .btn { @apply inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md text-[14px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
   .btn-primary { @apply btn bg-turf-800 text-chalk hover:bg-turf-700; }
   .btn-ghost { @apply btn text-ink-2 hover:bg-fair-soft; }
-  .btn-outline { @apply btn border border-line-strong bg-white text-ink hover:bg-paper; }
+  .btn-outline { @apply btn border border-line-strong bg-surface text-ink hover:bg-paper dark:hover:bg-fair-soft; }
 
   .link { @apply text-ink underline decoration-line-strong underline-offset-4 hover:decoration-model; }
 }
@@ -55,4 +103,4 @@
 
 /* pitch-line skeleton shimmer */
 @keyframes sv-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
-.skeleton { background: #E3E9E5; border-radius: 6px; animation: sv-pulse 1.4s ease-in-out infinite; }
+.skeleton { background: rgb(var(--skeleton)); border-radius: 6px; animation: sv-pulse 1.4s ease-in-out infinite; }

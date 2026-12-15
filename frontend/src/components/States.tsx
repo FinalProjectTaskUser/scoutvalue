@@ -19,12 +19,12 @@ export function LoadingBlock({ rows = 6, label = "იტვირთება…
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center px-6 py-14">
-      <svg width="72" height="48" viewBox="0 0 72 48" aria-hidden="true" className="mb-4">
-        <rect x="1" y="1" width="70" height="46" rx="3" fill="none" stroke="#C3CCC7" strokeWidth="1.5" />
-        <line x1="36" y1="1" x2="36" y2="47" stroke="#C3CCC7" strokeWidth="1.5" />
-        <circle cx="36" cy="24" r="8" fill="none" stroke="#C3CCC7" strokeWidth="1.5" />
-        <rect x="1" y="14" width="9" height="20" fill="none" stroke="#C3CCC7" strokeWidth="1.5" />
-        <rect x="62" y="14" width="9" height="20" fill="none" stroke="#C3CCC7" strokeWidth="1.5" />
+      <svg width="72" height="48" viewBox="0 0 72 48" aria-hidden="true" className="mb-4 text-line-strong">
+        <rect x="1" y="1" width="70" height="46" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <line x1="36" y1="1" x2="36" y2="47" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="36" cy="24" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="1" y="14" width="9" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="62" y="14" width="9" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" />
       </svg>
       <p className="text-[16px] font-semibold text-ink">{title}</p>
       {children && <div className="hint mt-1 max-w-md">{children}</div>}

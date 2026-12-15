@@ -2,9 +2,9 @@ import { Bar, BarChart, Cell, LabelList, ReferenceLine, ResponsiveContainer, Too
 import type { Contribution, Explanation } from "../api/types";
 import { money, moneySigned, niceTicks, num } from "../lib/format";
 import { featureKa, FOOT_KA, positionKa } from "../lib/labels";
+import { useChartColors } from "../lib/theme";
 
-const UP = "#2F5BD3"; // raises value
-const DOWN = "#DC3C3D"; // lowers value
+// bar colours (raises / lowers value) come from useChartColors(): up / down
 
 /** Displayed value of a feature next to its SHAP bar ("" for the "other features" remainder). */
 export function formatFeatureValue(feature: string, v: Contribution["value"], nFeatures?: number | null): string {
@@ -64,10 +64,11 @@ function BarShape(props: { x?: number; y?: number; width?: number; height?: numb
 }
 
 function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload: Row }[] }) {
+  const { up: UP, down: DOWN } = useChartColors();
   if (!active || !payload?.length) return null;
   const r = payload[0].payload;
   return (
-    <div className="bg-white border border-line rounded-md shadow-sm px-3 py-2 text-[13px] max-w-[260px]">
+    <div className="bg-surface border border-line rounded-md shadow-sm px-3 py-2 text-[13px] max-w-[260px]">
       <div className="font-semibold text-ink">{r.name}</div>
       <div className="text-ink-3">მნიშვნელობა: {r.valueText}</div>
       <div className="mt-1 flex items-center gap-1.5 text-ink">
@@ -79,6 +80,8 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 }
 
 export function ShapChart({ exp, topK = 10 }: { exp: Explanation; topK?: number }) {
+  const c = useChartColors();
+  const { up: UP, down: DOWN } = c;
   const rows: Row[] = [...exp.contributions]
     .sort((a, b) => Math.abs(b.impact_eur) - Math.abs(a.impact_eur))
     .slice(0, topK)
@@ -112,7 +115,7 @@ export function ShapChart({ exp, topK = 10 }: { exp: Explanation; topK?: number 
               domain={domain}
               ticks={ticks}
               tickFormatter={(v: number) => (v === 0 ? "0" : moneySigned(v))}
-              tick={{ fontSize: 11.5, fill: "#5F6B66" }}
+              tick={{ fontSize: 11.5, fill: c.muted }}
               axisLine={false}
               tickLine={false}
             />
@@ -127,19 +130,19 @@ export function ShapChart({ exp, topK = 10 }: { exp: Explanation; topK?: number 
                 const r = rows[p.payload.index];
                 return (
                   <g transform={`translate(${p.x},${p.y})`}>
-                    <text x={-10} y={-2} textAnchor="end" fontSize={13} fill="#14201B">
+                    <text x={-10} y={-2} textAnchor="end" fontSize={13} fill={c.text}>
                       <title>{p.payload.value}</title>
                       {p.payload.value.length > 30 ? `${p.payload.value.slice(0, 29)}…` : p.payload.value}
                     </text>
-                    <text x={-10} y={13} textAnchor="end" fontSize={11.5} fill="#5F6B66">
+                    <text x={-10} y={13} textAnchor="end" fontSize={11.5} fill={c.muted}>
                       {r?.valueText}
                     </text>
                   </g>
                 );
               }}
             />
-            <ReferenceLine x={0} stroke="#9AA6A0" strokeWidth={1} />
-            <Tooltip cursor={{ fill: "#F1F4F2" }} content={<TooltipBox />} />
+            <ReferenceLine x={0} stroke={c.ref} strokeWidth={1} />
+            <Tooltip cursor={{ fill: c.cursorFill }} content={<TooltipBox />} />
             <Bar dataKey="impact" shape={<BarShape />} maxBarSize={22} isAnimationActive={false}>
               {rows.map((r) => (
                 <Cell key={r.feature} fill={r.impact >= 0 ? UP : DOWN} />
@@ -158,7 +161,7 @@ export function ShapChart({ exp, topK = 10 }: { exp: Explanation; topK?: number 
                       dominantBaseline="central"
                       textAnchor={pos ? "start" : "end"}
                       fontSize={12}
-                      fill="#14201B"
+                      fill={c.text}
                       style={{ fontVariantNumeric: "tabular-nums" }}
                     >
                       {moneySigned(v)}

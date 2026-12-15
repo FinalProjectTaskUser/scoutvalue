@@ -48,7 +48,7 @@ function Chips({ name, options, value, onChange }: { name: string; options: { v:
             aria-checked={on}
             onClick={() => onChange(o.v)}
             className={`h-9 px-3 rounded-md text-[13.5px] border transition-colors tnum ${
-              on ? "bg-turf-800 border-turf-800 text-chalk font-semibold" : "bg-white border-line-strong text-ink-2 hover:border-ink-3"
+              on ? "bg-turf-800 border-turf-800 text-chalk font-semibold" : "bg-surface border-line-strong text-ink-2 hover:border-ink-3"
             }`}
           >
             {o.label}
@@ -114,7 +114,7 @@ export function UndervaluedPage() {
           <label className="inline-flex items-start gap-2.5 text-[13.5px] text-ink-2 cursor-pointer select-none max-w-md">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-turf-800"
+              className="mt-0.5 h-4 w-4 accent-turf-800 dark:accent-[#63D485]"
               checked={get("low_minutes") === "1"}
               onChange={(e) => set("low_minutes", e.target.checked ? "1" : "")}
             />

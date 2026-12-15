@@ -50,8 +50,8 @@ function SortHeader({
       >
         {label}
         <svg width="9" height="12" viewBox="0 0 9 12" aria-hidden="true" className="shrink-0">
-          <path d="M4.5 1 8 5H1z" fill={active && order === "asc" ? "currentColor" : "#C3CCC7"} />
-          <path d="M4.5 11 8 7H1z" fill={active && order === "desc" ? "currentColor" : "#C3CCC7"} />
+          <path d="M4.5 1 8 5H1z" className={active && order === "asc" ? "fill-current" : "fill-line-strong"} />
+          <path d="M4.5 11 8 7H1z" className={active && order === "desc" ? "fill-current" : "fill-line-strong"} />
         </svg>
       </button>
     </th>
@@ -88,7 +88,7 @@ export function PlayerTable({ items, sort, order, onSort, caption }: Props) {
                 if ((e.target as HTMLElement).closest("a,button")) return;
                 nav(`/player/${p.player_id}`);
               }}
-              className="border-b border-line last:border-b-0 hover:bg-paper/70 cursor-pointer"
+              className="border-b border-line last:border-b-0 hover:bg-paper/70 dark:hover:bg-fair-soft/60 cursor-pointer"
             >
               <td className="px-2.5 py-2.5">
                 <div className="flex items-center gap-3 min-w-0">
@@ -138,7 +138,7 @@ export function TableLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-ink-3">
       <span className="inline-flex items-center gap-1.5">
-        <span className="w-[10px] h-[10px] rounded-full border-2 border-ink bg-white" aria-hidden="true" /> ფაქტობრივი ღირებულება
+        <span className="w-[10px] h-[10px] rounded-full border-2 border-ink bg-surface" aria-hidden="true" /> ფაქტობრივი ღირებულება
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="w-[10px] h-[10px] rounded-full bg-model" aria-hidden="true" /> მოდელის შეფასება

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, USE_MOCKS } from "../api/client";
 import type { Health } from "../api/types";
 import { num } from "../lib/format";
+import { useTheme } from "../lib/theme";
 
 const NAV = [
   { to: "/", label: "ძიება", end: true },
@@ -78,6 +79,48 @@ function ServerStatus({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" />
+    </svg>
+  );
+}
+
+/** Light ↔ dark switch. The label names the theme the button switches TO. */
+function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { theme, toggle } = useTheme();
+  const toDark = theme !== "dark";
+  const label = toDark ? "მუქი თემა" : "ღია თემა";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      title={label}
+      aria-label={label}
+      data-testid="theme-toggle"
+      data-theme={theme}
+      className={
+        compact
+          ? "inline-flex items-center justify-center w-9 h-9 rounded-md text-chalk/85 hover:text-white hover:bg-turf-800 focus-visible:outline-chalk"
+          : "inline-flex items-center gap-2 h-8 px-2.5 -ml-2.5 rounded-md text-[12.5px] text-chalk/80 hover:text-white hover:bg-turf-800/70 transition-colors focus-visible:outline-chalk"
+      }
+    >
+      {toDark ? <MoonIcon /> : <SunIcon />}
+      {!compact && <span aria-hidden="true">{label}</span>}
+    </button>
+  );
+}
+
 function Brand() {
   return (
     <NavLink to="/" className="flex items-center gap-2.5 text-chalk focus-visible:outline-chalk">
@@ -99,7 +142,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:p-2 focus:bg-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:p-2 focus:bg-surface">
         მთავარ შინაარსზე გადასვლა
       </a>
       {/* Sidebar (desktop) */}
@@ -135,7 +178,8 @@ export function Layout() {
             ))}
           </ul>
         </nav>
-        <div className="px-6">
+        <div className="px-6 space-y-2">
+          <ThemeToggle />
           <ServerStatus />
         </div>
         <div className="px-4 pt-3 -mb-1 overflow-hidden h-[120px]">
@@ -148,7 +192,10 @@ export function Layout() {
       <header className="lg:hidden bg-turf-900 text-chalk sticky top-0 z-30">
         <div className="flex items-center justify-between px-4 h-14">
           <Brand />
-          <ServerStatus compact />
+          <div className="flex items-center gap-2">
+            <ServerStatus compact />
+            <ThemeToggle compact />
+          </div>
         </div>
         <nav aria-label="მთავარი ნავიგაცია" className="overflow-x-auto">
           <ul className="flex gap-1 px-3 pb-2 whitespace-nowrap">

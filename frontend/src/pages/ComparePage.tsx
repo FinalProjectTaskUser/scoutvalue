@@ -11,15 +11,16 @@ import { StatusBadge } from "../components/StatusBadge";
 import { age, money, num, pct } from "../lib/format";
 import { useApi, useDocumentTitle } from "../lib/hooks";
 import { FOOT_KA, positionKa } from "../lib/labels";
+import { useChartColors } from "../lib/theme";
 
-const C1 = "#257DE0";
-const C2 = "#F47230";
+// player colours (c1 / c2) come from useChartColors()
 
 function RadarTip({ active, payload, names }: { active?: boolean; payload?: { payload: RadarRow }[]; names: [string, string] }) {
+  const { c1: C1, c2: C2 } = useChartColors();
   if (!active || !payload?.length) return null;
   const r = payload[0].payload;
   return (
-    <div className="bg-white border border-line rounded-md shadow-sm px-3 py-2 text-[13px]">
+    <div className="bg-surface border border-line rounded-md shadow-sm px-3 py-2 text-[13px]">
       <div className="font-semibold mb-1">{r.label_ka}</div>
       <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: C1 }} />{names[0]}: <b className="tnum">{r.p1 == null ? "—" : Math.round(r.p1)}</b></div>
       <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: C2 }} />{names[1]}: <b className="tnum">{r.p2 == null ? "—" : Math.round(r.p2)}</b></div>
@@ -31,6 +32,7 @@ function RadarTip({ active, payload, names }: { active?: boolean; payload?: { pa
 /** Angle-axis label that wraps long Georgian labels onto two lines. */
 function AngleTick(props: { x?: number; y?: number; payload?: { value: string }; textAnchor?: string }) {
   const { x = 0, y = 0, payload, textAnchor = "middle" } = props;
+  const c = useChartColors();
   const words = String(payload?.value ?? "").split(" ");
   const lines: string[] = [];
   let cur = "";
@@ -43,7 +45,7 @@ function AngleTick(props: { x?: number; y?: number; payload?: { value: string };
   if (cur) lines.push(cur);
   const dy = y < 200 ? -(lines.length - 1) * 14 : 0;
   return (
-    <text x={x} y={y + dy} textAnchor={textAnchor as "start" | "middle" | "end"} fontSize={12} fill="#45524C">
+    <text x={x} y={y + dy} textAnchor={textAnchor as "start" | "middle" | "end"} fontSize={12} fill={c.text2}>
       {lines.map((l, i) => (
         <tspan key={i} x={x} dy={i === 0 ? 4 : 14}>{l}</tspan>
       ))}
@@ -83,6 +85,8 @@ function PlayerHead({ p, color }: { p: PlayerDetail; color: string }) {
 
 export function ComparePage() {
   useDocumentTitle("შედარება");
+  const c = useChartColors();
+  const { c1: C1, c2: C2 } = c;
   const [sp, setSp] = useSearchParams();
   const [a, setA] = useState<PlayerSummary | null>(null);
   const [b, setB] = useState<PlayerSummary | null>(null);
@@ -148,11 +152,11 @@ export function ComparePage() {
             <div className="h-[480px]" role="img" aria-label={`რადარი: ${cmp.data.radar.map((r) => `${r.label_ka} ${Math.round(r.p1 ?? 0)} და ${Math.round(r.p2 ?? 0)}`).join("; ")}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart data={cmp.data.radar} outerRadius="72%" margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-                  <PolarGrid stroke="#DCE3DF" />
+                  <PolarGrid stroke={c.polarGrid} />
                   <PolarAngleAxis dataKey="label_ka" tick={<AngleTick />} />
-                  <PolarRadiusAxis domain={[0, 100]} tickCount={5} tick={{ fontSize: 10, fill: "#5F6B66" }} axisLine={false} angle={90 - 180 / Math.max(3, cmp.data.radar.length)} />
-                  <Radar name={p1.name} dataKey="p1" stroke={C1} strokeWidth={2} fill={C1} fillOpacity={0.12} dot={{ r: 3.5, fill: C1, stroke: "#fff", strokeWidth: 1.5 }} isAnimationActive={false} />
-                  <Radar name={p2.name} dataKey="p2" stroke={C2} strokeWidth={2} fill={C2} fillOpacity={0.12} dot={{ r: 3.5, fill: C2, stroke: "#fff", strokeWidth: 1.5 }} isAnimationActive={false} />
+                  <PolarRadiusAxis domain={[0, 100]} tickCount={5} tick={{ fontSize: 10, fill: c.muted }} axisLine={false} angle={90 - 180 / Math.max(3, cmp.data.radar.length)} />
+                  <Radar name={p1.name} dataKey="p1" stroke={C1} strokeWidth={2} fill={C1} fillOpacity={0.12} dot={{ r: 3.5, fill: C1, stroke: c.surface, strokeWidth: 1.5 }} isAnimationActive={false} />
+                  <Radar name={p2.name} dataKey="p2" stroke={C2} strokeWidth={2} fill={C2} fillOpacity={0.12} dot={{ r: 3.5, fill: C2, stroke: c.surface, strokeWidth: 1.5 }} isAnimationActive={false} />
                   <Tooltip content={<RadarTip names={names} />} />
                 </RadarChart>
               </ResponsiveContainer>

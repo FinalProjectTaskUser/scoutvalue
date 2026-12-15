@@ -5,6 +5,7 @@ import "./index.css";
 import { Layout } from "./components/Layout";
 import { EmptyState } from "./components/States";
 import { MetaProvider } from "./lib/meta";
+import { ThemeProvider } from "./lib/theme";
 import { HomePage } from "./pages/HomePage";
 import { PlayerPage } from "./pages/PlayerPage";
 import { UndervaluedPage } from "./pages/UndervaluedPage";
@@ -24,6 +25,7 @@ function NotFound() {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <ThemeProvider>
     <BrowserRouter>
       <MetaProvider>
         <Routes>
@@ -39,5 +41,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </Routes>
       </MetaProvider>
     </BrowserRouter>
+    </ThemeProvider>
   </React.StrictMode>,
 );

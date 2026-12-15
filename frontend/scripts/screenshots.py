@@ -4,6 +4,10 @@ Usage (API on :8000 and `npm run dev` on :5173 running):
     python frontend/scripts/screenshots.py [base_url] [out_dir]
 Defaults: http://localhost:5173  ->  docs/screenshots/final/
 
+THEMES=1 saves the light/dark set instead (OS colour scheme emulated, i.e. the default "follow the OS"
+behaviour) into docs/screenshots/final/dark/:
+    THEMES=1 BLOCK_PHOTOS=1 python frontend/scripts/screenshots.py http://localhost:8000
+
 Player photos come from Transfermarkt's CDN. Set BLOCK_PHOTOS=1 when the machine has no internet
 access: the UI then shows initials avatars (which is how the final screenshots were taken).
 """
@@ -91,22 +95,41 @@ def main() -> None:
         ("14_mobile_home.png", "/", MOBILE, None, True, "home at 390 px"),
         ("15_mobile_player.png", f"/player/{star}", MOBILE, None, False, "profile at 390 px"),
     ]
+    schemes = {name: "light" for name, *_ in shots}
+    out = OUT
+    if os.environ.get("THEMES"):
+        out = OUT / "dark"
+        pick = [("01_home", "01_home.png"), ("02_player", "03_player_star.png"), ("03_undervalued", "06_undervalued_u23.png"),
+                ("04_compare", "07_compare.png"), ("05_predict_result", "08_predict_result.png"), ("06_about", "10_about.png"),
+                ("07_player_404", "11_player_404.png"), ("08_backend_down", "13_backend_down.png")]
+        by_name = {s[0]: s for s in shots}
+        themed = []
+        for theme in ("dark", "light"):
+            for stem, src in pick:
+                themed.append((f"{stem}_{theme}.png", *by_name[src][1:]))
+                schemes[f"{stem}_{theme}.png"] = theme
+        themed.append(("09_mobile_home_dark.png", *by_name["14_mobile_home.png"][1:]))
+        schemes["09_mobile_home_dark.png"] = "dark"
+        themed.append(("10_mobile_player_dark.png", *by_name["15_mobile_player.png"][1:]))
+        schemes["10_mobile_player_dark.png"] = "dark"
+        shots = themed
+    out.mkdir(parents=True, exist_ok=True)
     errors: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for name, path, viewport, action, full, _ in shots:
-            ctx = browser.new_context(viewport=viewport, device_scale_factor=1, locale="ka-GE")
+            ctx = browser.new_context(viewport=viewport, device_scale_factor=1, locale="ka-GE", color_scheme=schemes[name])
             pg = ctx.new_page()
             if os.environ.get("BLOCK_PHOTOS"):
                 pg.route(f"**/{PHOTO_HOST}/**", lambda r: r.abort())
             # expected network errors: the 404 page and the simulated API outage
             pg.on("console", lambda m, n=name: m.type == "error" and PHOTO_HOST not in (m.location or {}).get("url", "")
-                  and n not in ("11_player_404.png", "13_backend_down.png") and errors.append(f"{n}: {m.text}"))
+                  and not any(k in n for k in ("404", "backend_down")) and errors.append(f"{n}: {m.text}"))
             pg.goto(BASE + path, wait_until="networkidle")
             pg.wait_for_timeout(700)
             if action:
                 action(pg)
-            pg.screenshot(path=str(OUT / name), full_page=full)
+            pg.screenshot(path=str(out / name), full_page=full)
             print("saved", name)
             ctx.close()
         browser.close()
