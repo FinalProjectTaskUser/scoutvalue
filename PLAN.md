@@ -54,7 +54,9 @@ Metrics on EUR scale: MAE, RMSE, R² (+ R² on log scale). Validation: random 80
 - GET  /meta → {"leagues":[{id,name}], "positions":[...], "clubs":[{id,name,league_id}], "age_range":[min,max], "metrics":{...from metrics.json}}
 - GET  /players?q=&league_id=&club_id=&position=&age_min=&age_max=&value_min=&value_max=&status=&sort=market_value_eur|predicted_value_eur|diff_pct|age|name&order=asc|desc&page=1&page_size=20
        → {"items":[PlayerSummary], "total":int, "page":int, "page_size":int}
-       PlayerSummary: player_id,name,age,position,club_name,league_name,market_value_eur,predicted_value_eur,diff_pct,status,image_url
+       PlayerSummary: player_id,name,age,position,club_name,league_name,market_value_eur,predicted_value_eur,diff_pct,status,image_url,
+                      predicted_low_eur,predicted_high_eur,interval_level (0.8),outside_interval (80% confidence range, see ml/intervals.py)
+- GET  /undervalued also accepts strong_only=true (actual value below the 80% range), value_min, include_low_minutes
 - GET  /players/{id} → PlayerDetail = PlayerSummary + all stats/attributes + "valuation_history":[{date,value_eur}]
 - GET  /players/{id}/explain → SHAP explanation (see ML API)
 - GET  /players/{id}/similar?k=5 → [PlayerSummary + similarity]

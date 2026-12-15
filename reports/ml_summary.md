@@ -131,6 +131,13 @@ XGBoost, default vs tuned (MAE in € M, MdAPE in %):
 
 ![Optuna](figures/optuna_history.png)
 
+## 4b. Confidence range (prediction interval, `ml/intervals.py`)
+
+* **Method**: Mondrian split-conformal prediction on the **out-of-fold** log residuals of the final model, equal tails, nominal level 80 % (90 % also stored). Quantiles are computed separately per group (position × age band; players with < 300 minutes form their own group), falling back to the global quantile for small groups. Range in EUR = expm1(log prediction ± q), so it is asymmetric in euros.
+* **Measured coverage (80 % nominal)**: full model 80.3 % on held-out folds (90 % level: 90.2 %), 77.8 % when calibrated on 2024/25 and tested on 2025/26; median range −32 % / +43 % of the estimate. Calculator (stats_only) model: 80.6 % / 76.0 %, median range −54 % / +107 % (wider because there is no value history).
+* **Use**: every estimate in the API and UI shows its range; `outside_interval` marks a player whose actual value lies outside it, and `/undervalued?strong_only=true` keeps only players priced below the range. The ±20 % status rule of Assignment 2 is unchanged.
+* Re-run `python -m ml.intervals` after every retraining (a fingerprint test fails if the ranges are stale).
+
 ## 5. Findings
 
 1. **Valuation history dominates.** In the full variant, previous value (52 % of XGBoost gain) and peak value (11 %) are the top features. Market values are strongly autocorrelated. Even so, the model clearly beats the naive "value stays the same" rule: R² log 0.961 vs 0.833, and MdAPE 19 % vs 32 %. Age, league strength, minutes, contract length and form add the rest.

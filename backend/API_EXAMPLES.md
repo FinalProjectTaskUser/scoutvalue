@@ -1,6 +1,6 @@
 # ScoutValue API — request/response examples
 
-Captured from the running server (http://localhost:8000) on 2026-12-14 with `backend/scripts/make_api_examples.py`. Long arrays are truncated, floats rounded to 4 decimals. Interactive documentation (OpenAPI/Swagger): `GET /docs`.
+Captured from the running server (http://localhost:8000) on 2026-12-15 with `backend/scripts/make_api_examples.py`. Long arrays are truncated, floats rounded to 4 decimals. Interactive documentation (OpenAPI/Swagger): `GET /docs`.
 
 All errors share one shape: `{"detail": "<Georgian text>", "errors": [{"field", "message", "type"}]}` (`errors` only for 422).
 
@@ -10,7 +10,7 @@ All errors share one shape: `{"detail": "<Georgian text>", "errors": [{"field", 
 curl -s 'http://localhost:8000/api/v1/health'
 ```
 
-HTTP **200** · 3 ms
+HTTP **200** · 4 ms
 
 ```json
 {
@@ -26,7 +26,7 @@ HTTP **200** · 3 ms
 curl -s 'http://localhost:8000/api/v1/meta'
 ```
 
-HTTP **200** · 8 ms
+HTTP **200** · 9 ms
 
 ```json
 {
@@ -101,13 +101,17 @@ HTTP **200** · 8 ms
       "cv_r2_log_mean": 0.9598,
       "cv_r2_log_std": 0.0032,
       "temporal_r2_log": 0.9572,
-      "stats_only_r2_log": 0.8621,
+      "stats_only_r2_log": 0.8622,
       "n_train": 5222,
       "n_players": 6514,
       "status_counts": "{…}"
     },
     "best_model": "xgboost",
     "selection_rule": "highest mean 5-fold CV R² (log scale), full variant",
+    "hyperparameters": {
+      "source": "best_params.json (ml/tune.py, Optuna)",
+      "params": "{…}"
+    },
     "dataset": {
       "n_train": 5222,
       "n_players_app": 6514,
@@ -123,12 +127,21 @@ HTTP **200** · 8 ms
       "full": "{…}",
       "stats_only": "{…}"
     },
-    "train_seconds": 206.4
+    "train_seconds": 167.4
+  },
+  "intervals": {
+    "method": "mondrian_split_conformal",
+    "level": 0.8,
+    "taxonomy": "position_age",
+    "variants": {
+      "full": "{…}",
+      "stats_only": "{…}"
+    }
   }
 }
 ```
 
-_Truncated: `leagues`: showing 2 of 14 items; `clubs`: showing 2 of 236 items; `league_strengths`: showing 2 of 14 items; `metrics.summary.status_counts`: nested object collapsed; `metrics.results.full`: nested object collapsed; `metrics.results.stats_only`: nested object collapsed; `metrics.results.naive_prev_value`: nested object collapsed; `metrics.feature_importance_gain.full`: nested object collapsed; `metrics.feature_importance_gain.stats_only`: nested object collapsed._
+_Truncated: `leagues`: showing 2 of 14 items; `clubs`: showing 2 of 236 items; `league_strengths`: showing 2 of 14 items; `metrics.summary.status_counts`: nested object collapsed; `metrics.hyperparameters.params`: nested object collapsed; `metrics.results.full`: nested object collapsed; `metrics.results.stats_only`: nested object collapsed; `metrics.results.naive_prev_value`: nested object collapsed; `metrics.feature_importance_gain.full`: nested object collapsed; `metrics.feature_importance_gain.stats_only`: nested object collapsed; `intervals.variants.full`: nested object collapsed; `intervals.variants.stats_only`: nested object collapsed._
 
 ## 3. Search + filter + sort + paginate
 
@@ -153,7 +166,11 @@ HTTP **200** · 10 ms
       "diff_pct": -34.1481,
       "status": "overvalued",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/937958-1773173768.jpg?lm=1",
-      "low_minutes": false
+      "low_minutes": false,
+      "predicted_low_eur": 83058330.0221,
+      "predicted_high_eur": 211192088.2663,
+      "interval_level": 0.8,
+      "outside_interval": false
     },
     {
       "player_id": 914562,
@@ -167,7 +184,11 @@ HTTP **200** · 10 ms
       "diff_pct": -3.4972,
       "status": "fair",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/914562-1667317075.jpg?lm=1",
-      "low_minutes": false
+      "low_minutes": false,
+      "predicted_low_eur": 73030782.2009,
+      "predicted_high_eur": 185695082.1441,
+      "interval_level": 0.8,
+      "outside_interval": false
     }
   ],
   "total": 535,
@@ -184,7 +205,7 @@ _Truncated: `items`: showing 2 of 5 items._
 curl -s 'http://localhost:8000/api/v1/players?q=haala&page_size=3'
 ```
 
-HTTP **200** · 6 ms
+HTTP **200** · 5 ms
 
 ```json
 {
@@ -201,7 +222,11 @@ HTTP **200** · 6 ms
       "diff_pct": -35.5307,
       "status": "overvalued",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/418560-1709108116.png?lm=1",
-      "low_minutes": false
+      "low_minutes": false,
+      "predicted_low_eur": 89809749.9731,
+      "predicted_high_eur": 179066856.8029,
+      "interval_level": 0.8,
+      "outside_interval": true
     }
   ],
   "total": 1,
@@ -216,7 +241,7 @@ HTTP **200** · 6 ms
 curl -s 'http://localhost:8000/api/v1/players?q=%E1%83%99%E1%83%95%E1%83%90%E1%83%A0%E1%83%90%E1%83%AA%E1%83%AE%E1%83%94%E1%83%9A%E1%83%98%E1%83%90&page_size=3'
 ```
 
-HTTP **200** · 7 ms
+HTTP **200** · 5 ms
 
 ```json
 {
@@ -233,7 +258,11 @@ HTTP **200** · 7 ms
       "diff_pct": -19.179,
       "status": "fair",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/502670-1777411223.jpg?lm=1",
-      "low_minutes": false
+      "low_minutes": false,
+      "predicted_low_eur": 76615058.0475,
+      "predicted_high_eur": 165203475.6479,
+      "interval_level": 0.8,
+      "outside_interval": false
     }
   ],
   "total": 1,
@@ -248,7 +277,7 @@ HTTP **200** · 7 ms
 curl -s 'http://localhost:8000/api/v1/players/418560'
 ```
 
-HTTP **200** · 7 ms
+HTTP **200** · 5 ms
 
 ```json
 {
@@ -264,6 +293,10 @@ HTTP **200** · 7 ms
   "status": "overvalued",
   "image_url": "https://img.a.transfermarkt.technology/portrait/header/418560-1709108116.png?lm=1",
   "low_minutes": false,
+  "predicted_low_eur": 89809749.9731,
+  "predicted_high_eur": 179066856.8029,
+  "interval_level": 0.8,
+  "outside_interval": true,
   "sub_position": "Centre-Forward",
   "foot": "left",
   "height_cm": 195.0,
@@ -317,7 +350,7 @@ _Truncated: `valuation_history`: showing 2 of 27 items._
 curl -s 'http://localhost:8000/api/v1/players/418560/explain?top_k=5'
 ```
 
-HTTP **200** · 138 ms
+HTTP **200** · 91 ms
 
 ```json
 {
@@ -334,7 +367,7 @@ HTTP **200** · 138 ms
     },
     {
       "feature": "log_peak_value",
-      "label_ka": "ისტორიული მაქსიმალური ღირებულება",
+      "label_ka": "პიკური საბაზრო ღირებულება",
       "value": 200000000.0,
       "shap_log": 0.493,
       "impact_eur": 15752617.8025,
@@ -347,6 +380,9 @@ HTTP **200** · 138 ms
   "player_id": 418560,
   "listed_predicted_value_eur": 128938568.0,
   "prediction_type": "out_of_fold",
+  "predicted_low_eur": 89809749.9731,
+  "predicted_high_eur": 179066856.8029,
+  "interval_level": 0.8,
   "method": "SHAP TreeExplainer (log1p space), converted to EUR by secant scaling",
   "model": "xgboost"
 }
@@ -377,6 +413,10 @@ HTTP **200** · 8 ms
     "status": "fair",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/324358-1708341279.jpg?lm=1",
     "low_minutes": false,
+    "predicted_low_eur": 17351281.3746,
+    "predicted_high_eur": 31455748.3196,
+    "interval_level": 0.8,
+    "outside_interval": false,
     "similarity": 0.911
   },
   {
@@ -392,6 +432,10 @@ HTTP **200** · 8 ms
     "status": "fair",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/595809-1711746870.jpg?lm=1",
     "low_minutes": false,
+    "predicted_low_eur": 10198496.2778,
+    "predicted_high_eur": 20334237.1207,
+    "interval_level": 0.8,
+    "outside_interval": false,
     "similarity": 0.9063
   },
   {
@@ -407,6 +451,10 @@ HTTP **200** · 8 ms
     "status": "fair",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/331726-1761563884.jpg?lm=1",
     "low_minutes": false,
+    "predicted_low_eur": 12752341.577,
+    "predicted_high_eur": 25426212.6366,
+    "interval_level": 0.8,
+    "outside_interval": false,
     "similarity": 0.9026
   }
 ]
@@ -418,7 +466,7 @@ HTTP **200** · 8 ms
 curl -s 'http://localhost:8000/api/v1/compare?ids=418560,937958'
 ```
 
-HTTP **200** · 18 ms
+HTTP **200** · 17 ms
 
 ```json
 {
@@ -436,6 +484,10 @@ HTTP **200** · 18 ms
       "status": "overvalued",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/418560-1709108116.png?lm=1",
       "low_minutes": false,
+      "predicted_low_eur": 89809749.9731,
+      "predicted_high_eur": 179066856.8029,
+      "interval_level": 0.8,
+      "outside_interval": true,
       "sub_position": "Centre-Forward",
       "foot": "left",
       "height_cm": 195.0,
@@ -492,6 +544,10 @@ HTTP **200** · 18 ms
       "status": "overvalued",
       "image_url": "https://img.a.transfermarkt.technology/portrait/header/937958-1773173768.jpg?lm=1",
       "low_minutes": false,
+      "predicted_low_eur": 83058330.0221,
+      "predicted_high_eur": 211192088.2663,
+      "interval_level": 0.8,
+      "outside_interval": false,
       "sub_position": "Right Winger",
       "foot": "left",
       "height_cm": 183.0,
@@ -603,7 +659,7 @@ _Truncated: `players.valuation_history`: showing 2 of 27 items; `players.valuati
 curl -s 'http://localhost:8000/api/v1/undervalued?position=Midfield&age_max=24&budget_max=10000000&limit=3'
 ```
 
-HTTP **200** · 11 ms
+HTTP **200** · 9 ms
 
 ```json
 [
@@ -619,7 +675,11 @@ HTTP **200** · 11 ms
     "diff_pct": 176.799,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/743395-1689709933.jpg?lm=1",
-    "low_minutes": false
+    "low_minutes": false,
+    "predicted_low_eur": 3667369.5135,
+    "predicted_high_eur": 8449170.5033,
+    "interval_level": 0.8,
+    "outside_interval": true
   },
   {
     "player_id": 670683,
@@ -633,7 +693,11 @@ HTTP **200** · 11 ms
     "diff_pct": 175.9708,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/670683-1649417739.jpg?lm=1",
-    "low_minutes": false
+    "low_minutes": false,
+    "predicted_low_eur": 1462558.8985,
+    "predicted_high_eur": 3369557.4809,
+    "interval_level": 0.8,
+    "outside_interval": true
   },
   {
     "player_id": 1292917,
@@ -647,7 +711,11 @@ HTTP **200** · 11 ms
     "diff_pct": 162.3911,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/default.jpg?lm=1",
-    "low_minutes": false
+    "low_minutes": false,
+    "predicted_low_eur": 1390590.6326,
+    "predicted_high_eur": 3203751.4301,
+    "interval_level": 0.8,
+    "outside_interval": true
   }
 ]
 ```
@@ -658,7 +726,7 @@ HTTP **200** · 11 ms
 curl -s 'http://localhost:8000/api/v1/undervalued?include_low_minutes=true&value_min=0&limit=3'
 ```
 
-HTTP **200** · 16 ms
+HTTP **200** · 11 ms
 
 ```json
 [
@@ -674,7 +742,11 @@ HTTP **200** · 16 ms
     "diff_pct": 4041.3973,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/1060259-1694786774.jpg?lm=1",
-    "low_minutes": false
+    "low_minutes": false,
+    "predicted_low_eur": 1958813.2134,
+    "predicted_high_eur": 4980668.1408,
+    "interval_level": 0.8,
+    "outside_interval": true
   },
   {
     "player_id": 1145508,
@@ -688,7 +760,11 @@ HTTP **200** · 16 ms
     "diff_pct": 2771.3618,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/1145508-1782858346.jpg?lm=1",
-    "low_minutes": true
+    "low_minutes": true,
+    "predicted_low_eur": 129628.6471,
+    "predicted_high_eur": 971489.1432,
+    "interval_level": 0.8,
+    "outside_interval": true
   },
   {
     "player_id": 1020420,
@@ -702,7 +778,11 @@ HTTP **200** · 16 ms
     "diff_pct": 2350.6638,
     "status": "undervalued",
     "image_url": "https://img.a.transfermarkt.technology/portrait/header/default.jpg?lm=1",
-    "low_minutes": true
+    "low_minutes": true,
+    "predicted_low_eur": 110635.9663,
+    "predicted_high_eur": 829151.3165,
+    "interval_level": 0.8,
+    "outside_interval": true
   }
 ]
 ```
@@ -715,34 +795,38 @@ curl -s -X POST 'http://localhost:8000/api/v1/predict' \
   -d '{"age": 23, "position": "Attack", "sub_position": "Left Winger", "league_id": "GB1", "minutes": 2400, "appearances": 30, "goals": 12, "assists": 7, "height_cm": 180, "foot": "right", "contract_months_left": 30, "international_caps": 12, "market_value_eur": 35000000}'
 ```
 
-HTTP **200** · 188 ms
+HTTP **200** · 136 ms
 
 ```json
 {
-  "predicted_value_eur": 26478978.0,
+  "predicted_value_eur": 27545128.0,
   "model_variant": "stats_only",
   "league_strength": 18.0,
   "market_value_eur": 35000000.0,
-  "diff_pct": -24.35,
+  "diff_pct": -21.3,
   "status": "overvalued",
+  "predicted_low_eur": 11923626.86,
+  "predicted_high_eur": 59139801.33,
+  "interval_level": 0.8,
+  "outside_interval": false,
   "explanation": {
-    "base_value_eur": 2439399.7988,
-    "predicted_value_eur": 26478978.0,
+    "base_value_eur": 2429585.9259,
+    "predicted_value_eur": 27545128.0,
     "contributions": [
       {
         "feature": "league_strength",
         "label_ka": "ლიგის სიძლიერე",
         "value": 18.0,
-        "shap_log": 1.2285,
-        "impact_eur": 12384706.1798,
+        "shap_log": 1.0143,
+        "impact_eur": 10491474.5734,
         "imputed": false
       },
       {
-        "feature": "age",
-        "label_ka": "ასაკი",
-        "value": 23.0,
-        "shap_log": 0.3292,
-        "impact_eur": 3318286.7254,
+        "feature": "minutes",
+        "label_ka": "ნათამაშები წუთები",
+        "value": 2400.0,
+        "shap_log": 0.2702,
+        "impact_eur": 2794469.5434,
         "imputed": false
       }
     ],
@@ -765,34 +849,38 @@ curl -s -X POST 'http://localhost:8000/api/v1/predict' \
   -d '{"age": 23, "position": "Attack", "sub_position": "Left Winger", "minutes": 2400, "appearances": 30, "goals": 12, "assists": 7, "height_cm": 180, "foot": "right", "contract_months_left": 30, "international_caps": 12, "market_value_eur": 35000000, "league_strength": 0.4}'
 ```
 
-HTTP **200** · 149 ms
+HTTP **200** · 138 ms
 
 ```json
 {
-  "predicted_value_eur": 3619682.75,
+  "predicted_value_eur": 4699767.5,
   "model_variant": "stats_only",
   "league_strength": 0.4,
   "market_value_eur": 35000000.0,
-  "diff_pct": -89.66,
+  "diff_pct": -86.57,
   "status": "overvalued",
+  "predicted_low_eur": 2034416.43,
+  "predicted_high_eur": 10090471.99,
+  "interval_level": 0.8,
+  "outside_interval": true,
   "explanation": {
-    "base_value_eur": 2439399.7988,
-    "predicted_value_eur": 3619682.75,
+    "base_value_eur": 2429585.9259,
+    "predicted_value_eur": 4699767.5,
     "contributions": [
       {
         "feature": "league_strength",
         "label_ka": "ლიგის სიძლიერე",
         "value": 0.4,
-        "shap_log": -0.9373,
-        "impact_eur": -2803303.4393,
+        "shap_log": -0.81,
+        "impact_eur": -2787132.6332,
         "imputed": false
       },
       {
         "feature": "minutes",
         "label_ka": "ნათამაშები წუთები",
         "value": 2400.0,
-        "shap_log": 0.389,
-        "impact_eur": 1163465.7048,
+        "shap_log": 0.2995,
+        "impact_eur": 1030473.8384,
         "imputed": false
       }
     ],
@@ -815,7 +903,7 @@ curl -s -X POST 'http://localhost:8000/api/v1/predict' \
   -d '{"age": 23, "position": "Attack", "sub_position": "Left Winger", "league_id": "GB1", "minutes": 2400, "appearances": 30, "goals": 12, "assists": 7, "height_cm": 180, "foot": "right", "contract_months_left": 30, "international_caps": 12, "market_value_eur": 35000000, "prev_value_eur": 20000000, "peak_market_value_eur": 25000000}'
 ```
 
-HTTP **200** · 153 ms
+HTTP **200** · 141 ms
 
 ```json
 {
@@ -825,6 +913,10 @@ HTTP **200** · 153 ms
   "market_value_eur": 35000000.0,
   "diff_pct": -6.55,
   "status": "fair",
+  "predicted_low_eur": 20626797.65,
+  "predicted_high_eur": 52447678.22,
+  "interval_level": 0.8,
+  "outside_interval": false,
   "explanation": {
     "base_value_eur": 2437274.4013,
     "predicted_value_eur": 32707464.0,
@@ -839,7 +931,7 @@ HTTP **200** · 153 ms
       },
       {
         "feature": "log_peak_value",
-        "label_ka": "ისტორიული მაქსიმალური ღირებულება",
+        "label_ka": "პიკური საბაზრო ღირებულება",
         "value": 25000000.0,
         "shap_log": 0.3951,
         "impact_eur": 4605606.1462,
