@@ -1,0 +1,27 @@
+# Render Blueprint (infrastructure as code) for ScoutValue.
+# One Docker web service (FastAPI serves the API and the built React UI) + PostgreSQL.
+# DATABASE_URL is wired from the database by Render itself, so no secret lives in Git.
+services:
+  - type: web
+    name: scoutvalue
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: scoutvalue-db
+          property: connectionString
+      - key: LOAD_DB_ON_START
+        value: "1"
+
+databases:
+  - name: scoutvalue-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "16"
+    databaseName: scoutvalue_db
+    user: scoutvalue_db_user
