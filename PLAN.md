@@ -1,5 +1,5 @@
 # ScoutValue — ფეხბურთელის საბაზრო ღირებულების შეფასება და სკაუტინგის ვებპლატფორმა
-Assignment №3 prototype. Deadline: 15 Dec 2026. Team: Avto, Giorgi, Kristine.
+Assignment №3 prototype — system design and API contract. Team: Avto, Giorgi, Kristine.
 
 ## Stack (fixed by Assignment №2)
 - Data/ML: Python 3.12+, pandas, numpy, scikit-learn, XGBoost, SHAP (TreeExplainer), joblib
@@ -70,6 +70,6 @@ Errors: 404 {"detail":"ფეხბურთელი ვერ მოიძე�
 /undervalued ნაკლებად შეფასებულები · /compare შედარება (radar) · /predict კალკულატორი · /about მოდელის შესახებ (metrics, charts)
 
 ## Team split (for the report)
-- Avto (lighter): dataset acquisition, EDA charts, Georgian UI texts/translation review, manual test scenarios + screenshots, README install guide.
+- Avto: dataset acquisition, EDA charts, Georgian UI texts/translation review, manual test scenarios + screenshots, README install guide.
 - Giorgi: ETL + entity resolution (TM↔EA FC fuzzy matching), feature engineering, 3 models + CV + temporal validation, SHAP, cosine similarity, ML figures.
 - Kristine: PostgreSQL schema + loader, FastAPI endpoints + Pydantic validation + tests, React frontend (all pages, charts), docker-compose.
