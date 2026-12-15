@@ -1,0 +1,9 @@
+# Used by BuildKit for backend/Dockerfile (context = repo root): send only what the API needs.
+**
+!backend/
+!ml/
+!data/processed/
+backend/tests/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/

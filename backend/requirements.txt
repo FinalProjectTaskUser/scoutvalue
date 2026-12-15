@@ -1,0 +1,28 @@
+# ScoutValue backend - exact versions the API and tests were verified with (Python 3.13).
+# The ML libraries must match the versions used by ml/train.py, otherwise
+# model.joblib may not unpickle (scikit-learn / xgboost are version-sensitive).
+
+# --- web API
+fastapi==0.168.0
+uvicorn==0.54.0
+pydantic==2.13.5
+
+# --- database
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
+
+# --- data loading (scripts/load_db.py)
+pandas==3.0.5
+pyarrow==26.0.1
+numpy==2.5.3
+
+# --- ML inference (ml/inference.py is imported by app/services/ml_service.py)
+scikit-learn==1.9.1
+scipy==1.18.1
+xgboost==3.4.1
+shap==0.54.1
+joblib==1.6.0
+
+# --- tests
+pytest==9.1.1
+httpx==0.29.0

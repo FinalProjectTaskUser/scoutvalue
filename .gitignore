@@ -1,0 +1,34 @@
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# --- Node / Vite
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+.env
+.env.local
+
+# --- local PostgreSQL cluster of the Linux helper script, temp files
+/tmp/
+pgdata/
+*.log
+
+# --- editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw Kaggle CSVs are large (~340 MB) and must be downloaded by each user
+# (see data/raw/SOURCES.md); processed parquet files and ml/artifacts are committed
+# so the app runs without re-training.
+data/raw/*.csv
+
+# outdated screenshots taken on test data (final set is docs/screenshots/final/)
+docs/screenshots/*.png
+docs/screenshots/real_backend/

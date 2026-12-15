@@ -1,0 +1,86 @@
+{
+  "GB1": {
+    "name": "Premier League",
+    "country": "England",
+    "season": 2025,
+    "league_strength": 18.0
+  },
+  "ES1": {
+    "name": "LaLiga",
+    "country": "Spain",
+    "season": 2025,
+    "league_strength": 3.5
+  },
+  "IT1": {
+    "name": "Serie A",
+    "country": "Italy",
+    "season": 2025,
+    "league_strength": 5.0
+  },
+  "L1": {
+    "name": "Bundesliga",
+    "country": "Germany",
+    "season": 2025,
+    "league_strength": 4.0
+  },
+  "FR1": {
+    "name": "Ligue 1",
+    "country": "France",
+    "season": 2025,
+    "league_strength": 4.5
+  },
+  "NL1": {
+    "name": "Eredivisie",
+    "country": "Netherlands",
+    "season": 2025,
+    "league_strength": 0.9
+  },
+  "PO1": {
+    "name": "Liga Portugal",
+    "country": "Portugal",
+    "season": 2025,
+    "league_strength": 1.0
+  },
+  "BE1": {
+    "name": "Jupiler Pro League",
+    "country": "Belgium",
+    "season": 2025,
+    "league_strength": 1.2
+  },
+  "TR1": {
+    "name": "Süper Lig",
+    "country": "Türkiye",
+    "season": 2025,
+    "league_strength": 1.0
+  },
+  "RU1": {
+    "name": "Russian Premier Liga",
+    "country": "Russia",
+    "season": 2025,
+    "league_strength": 1.0
+  },
+  "SC1": {
+    "name": "Scottish Premiership",
+    "country": "Scotland",
+    "season": 2025,
+    "league_strength": 0.4
+  },
+  "GR1": {
+    "name": "Super League 1",
+    "country": "Greece",
+    "season": 2025,
+    "league_strength": 0.5
+  },
+  "UKR1": {
+    "name": "Ukrainian Premier League",
+    "country": "Ukraine",
+    "season": 2025,
+    "league_strength": 0.4
+  },
+  "DK1": {
+    "name": "Superliga",
+    "country": "Denmark",
+    "season": 2025,
+    "league_strength": 0.7
+  }
+}

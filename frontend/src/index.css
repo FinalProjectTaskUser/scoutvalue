@@ -1,0 +1,58 @@
+@import "@fontsource-variable/noto-sans-georgian/standard.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Noto Sans Georgian Variable", system-ui, sans-serif;
+    color: theme("colors.ink.DEFAULT");
+    background: theme("colors.paper");
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { min-height: 100vh; }
+  :focus-visible {
+    outline: 2px solid theme("colors.model.DEFAULT");
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  /* condensed display cut of the same family — team-sheet / scoreboard voice */
+  .display { font-stretch: 72%; font-weight: 750; letter-spacing: -0.005em; }
+  .figure { font-stretch: 80%; font-weight: 700; font-variant-numeric: lining-nums; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .panel { @apply bg-white border border-line rounded-lg; }
+  .panel-title { @apply text-[15px] font-semibold text-ink; }
+  .hint { @apply text-[13px] text-ink-3 leading-5; }
+
+  .field-label { @apply block text-[13px] font-medium text-ink-2 mb-1; }
+  .input {
+    @apply w-full h-10 rounded-md border border-line-strong bg-white px-3 text-[14px] text-ink placeholder:text-ink-3
+      focus:border-model focus:outline-none focus:ring-2 focus:ring-model/25;
+  }
+  .input[aria-invalid="true"] { @apply border-over ring-2 ring-over/20; }
+  select.input { @apply pr-7 appearance-none bg-no-repeat text-ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2345524C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); background-position: right 0.55rem center; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md text-[14px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-turf-800 text-chalk hover:bg-turf-700; }
+  .btn-ghost { @apply btn text-ink-2 hover:bg-fair-soft; }
+  .btn-outline { @apply btn border border-line-strong bg-white text-ink hover:bg-paper; }
+
+  .link { @apply text-ink underline decoration-line-strong underline-offset-4 hover:decoration-model; }
+}
+
+/* Recharts tweaks */
+.recharts-text { font-family: "Noto Sans Georgian Variable", system-ui, sans-serif; }
+.recharts-cartesian-axis-tick-value { font-variant-numeric: tabular-nums; }
+
+/* pitch-line skeleton shimmer */
+@keyframes sv-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+.skeleton { background: #E3E9E5; border-radius: 6px; animation: sv-pulse 1.4s ease-in-out infinite; }

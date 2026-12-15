@@ -1,0 +1,869 @@
+{
+  "summary": {
+    "model": "xgboost",
+    "model_title": "XGBoost",
+    "variant": "full",
+    "r2": 0.9192041717216876,
+    "r2_log": 0.9606421107905037,
+    "mae_eur": 1554640.4889148474,
+    "rmse_eur": 4374399.563841064,
+    "cv_r2_log_mean": 0.9597575119411396,
+    "cv_r2_log_std": 0.003179965454995161,
+    "temporal_r2_log": 0.9571808894878336,
+    "stats_only_r2_log": 0.8620547017820389,
+    "n_train": 5222,
+    "n_players": 6514,
+    "status_counts": {
+      "fair": 3324,
+      "undervalued": 1943,
+      "overvalued": 1247
+    }
+  },
+  "best_model": "xgboost",
+  "selection_rule": "highest mean 5-fold CV R² (log scale), full variant",
+  "dataset": {
+    "n_train": 5222,
+    "n_players_app": 6514,
+    "min_minutes": 300,
+    "latest_season": 2025
+  },
+  "results": {
+    "full": {
+      "linear": {
+        "random_split": {
+          "mae_eur": 2140039.1677400027,
+          "rmse_eur": 9554388.005561708,
+          "r2_eur": 0.6145591090917448,
+          "r2_log": 0.9346490470911395,
+          "median_ape_pct": 24.131219883241496,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 2788353.610550723,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 1696049.2173364693,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 741147.8691199623,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 2435660.7619504416,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 2070012.7105608624,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 1041513.6684528326,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 1332221.8031706272,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 2179191.308391844,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 1780298.1968636517,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 4053154.0505571375,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 9056781.899746142,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 695558.2938425589,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 419176.7216213286,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 2084802.7910873273,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 329040.5744778186,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 378105.5514877897,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 808957.231089806,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 369661.1644381476,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.9344117747089511,
+            "std": 0.00148272770124285
+          },
+          "r2_eur": {
+            "mean": 0.6764906585003991,
+            "std": 0.2638280644458436
+          },
+          "mae_eur": {
+            "mean": 2110146.2208793736,
+            "std": 273489.01970169024
+          },
+          "rmse_eur": {
+            "mean": 7762949.670190001,
+            "std": 3522997.1324741896
+          },
+          "median_ape_pct": {
+            "mean": 23.56232364825728,
+            "std": 0.37535064112972916
+          }
+        },
+        "temporal": {
+          "mae_eur": 2762027.6489864797,
+          "rmse_eur": 9528206.057960033,
+          "r2_eur": 0.5732322104463521,
+          "r2_log": 0.9243633084101929,
+          "median_ape_pct": 24.993219479257707,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 1.2
+      },
+      "random_forest": {
+        "random_split": {
+          "mae_eur": 1663242.992575981,
+          "rmse_eur": 4930688.046888531,
+          "r2_eur": 0.8973480765273547,
+          "r2_log": 0.957159540733974,
+          "median_ape_pct": 17.99917578705691,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 1947885.947404536,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 1419835.5274446255,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 779053.8378592548,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 1918689.184265876,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 2383476.149451216,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 855789.6384615024,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 899303.992367317,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 1911132.1792929966,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 1345125.3882806504,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 3722680.130225326,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 5495115.674920241,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 559051.5649507984,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 430920.79234876734,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 2094580.7236051757,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 249839.844061654,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 378359.9197100197,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 631428.0149280851,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 212826.27200365168,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.9577070453054976,
+            "std": 0.0035551426255090476
+          },
+          "r2_eur": {
+            "mean": 0.9145361126522035,
+            "std": 0.01258942165109485
+          },
+          "mae_eur": {
+            "mean": 1596797.4480594888,
+            "std": 147415.9453201373
+          },
+          "rmse_eur": {
+            "mean": 4259145.59659599,
+            "std": 576795.5857041458
+          },
+          "median_ape_pct": {
+            "mean": 17.188811082626597,
+            "std": 0.6399735738424613
+          }
+        },
+        "temporal": {
+          "mae_eur": 1538794.9226477286,
+          "rmse_eur": 3882135.010785652,
+          "r2_eur": 0.9291547687789825,
+          "r2_log": 0.9560450169388609,
+          "median_ape_pct": 17.293259304204454,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 82.7
+      },
+      "xgboost": {
+        "random_split": {
+          "mae_eur": 1554640.4889148474,
+          "rmse_eur": 4374399.563841064,
+          "r2_eur": 0.9192041717216876,
+          "r2_log": 0.9606421107905037,
+          "median_ape_pct": 19.266375,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 1758981.9496481605,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 1406835.5171195182,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 771838.4051675452,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 1746004.265059945,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 2043140.5767857144,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 928947.4576322115,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 756117.5470679012,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 2047900.1045524692,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 1270034.4679904515,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 3408863.856907895,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 5064044.941603536,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 455856.2333603896,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 367234.77106311277,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 1874895.6479166667,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 208115.75150022644,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 349032.2023278061,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 710100.8106770833,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 296739.19287743507,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.9597575119411396,
+            "std": 0.003179965454995161
+          },
+          "r2_eur": {
+            "mean": 0.9268030204999494,
+            "std": 0.013414139365097508
+          },
+          "mae_eur": {
+            "mean": 1536090.733831729,
+            "std": 143303.69260334552
+          },
+          "rmse_eur": {
+            "mean": 3939394.5505137756,
+            "std": 605064.9996158631
+          },
+          "median_ape_pct": {
+            "mean": 17.46599373651961,
+            "std": 0.3902503289659572
+          }
+        },
+        "temporal": {
+          "mae_eur": 1610572.0785536254,
+          "rmse_eur": 4028278.34066533,
+          "r2_eur": 0.9237204197471178,
+          "r2_log": 0.9571808894878336,
+          "median_ape_pct": 18.552966190476187,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 14.2,
+        "oof_all_train": {
+          "mae_eur": 1536063.0869787678,
+          "rmse_eur": 3985575.572860905,
+          "r2_eur": 0.9253290891383593,
+          "r2_log": 0.9597663008578639,
+          "median_ape_pct": 17.45021864583333,
+          "n": 5222
+        }
+      }
+    },
+    "stats_only": {
+      "linear": {
+        "random_split": {
+          "mae_eur": 7851363.072239626,
+          "rmse_eur": 91919019.18277285,
+          "r2_eur": -34.67490304425563,
+          "r2_log": 0.7618594620432318,
+          "median_ape_pct": 48.93814301283369,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 14804155.247789707,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 4180440.0948096407,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 1954460.8461280235,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 7403657.440452812,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 5724523.284685025,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 1619197.509853387,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 1704564.363283374,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 3689073.2594780833,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 3292208.010638651,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 7315918.138022292,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 55904630.35299741,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 1376621.8366498067,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 1028932.912012612,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 5535073.199278929,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 748274.801733135,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 887289.6442431397,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 1540297.8464014954,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 596182.1676675515,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.7610808957729562,
+            "std": 0.008200129825979209
+          },
+          "r2_eur": {
+            "mean": -8.77763916204611,
+            "std": 13.149921648208029
+          },
+          "mae_eur": {
+            "mean": 5970707.793415617,
+            "std": 1381643.2851455049
+          },
+          "rmse_eur": {
+            "mean": 37158659.3687488,
+            "std": 29189021.89411887
+          },
+          "median_ape_pct": {
+            "mean": 48.56781979690225,
+            "std": 1.0883597236305407
+          }
+        },
+        "temporal": {
+          "mae_eur": 8791175.471530931,
+          "rmse_eur": 51644050.37304083,
+          "r2_eur": -11.53747107960052,
+          "r2_log": 0.6598298533466675,
+          "median_ape_pct": 53.97639963562029,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 0.9
+      },
+      "random_forest": {
+        "random_split": {
+          "mae_eur": 3357897.160047136,
+          "rmse_eur": 8779851.14788173,
+          "r2_eur": 0.6745184733701394,
+          "r2_log": 0.8393509152060115,
+          "median_ape_pct": 39.11676937186271,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 3901405.706847024,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 2853676.4560947064,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 1505906.7964720894,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 3933286.1059903433,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 4417464.014318669,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 1829025.189356792,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 1386614.7707766676,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 4161505.830691166,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 3497381.8867542055,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 7443572.023933542,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 9876102.080676489,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 1370971.1501158765,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 858144.290100717,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 4537494.105378035,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 871002.1548479559,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 721104.7109030485,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 1502620.3234929407,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 605543.2660674087,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.8366232141413205,
+            "std": 0.006083601831194246
+          },
+          "r2_eur": {
+            "mean": 0.6797025251253734,
+            "std": 0.021256829947614894
+          },
+          "mae_eur": {
+            "mean": 3270436.735063858,
+            "std": 209452.12255018044
+          },
+          "rmse_eur": {
+            "mean": 8239313.331547217,
+            "std": 758750.153561323
+          },
+          "median_ape_pct": {
+            "mean": 39.55748288946726,
+            "std": 0.9551222721078673
+          }
+        },
+        "temporal": {
+          "mae_eur": 3441183.3168765074,
+          "rmse_eur": 8017750.888570552,
+          "r2_eur": 0.6978139100239277,
+          "r2_log": 0.8099185088400154,
+          "median_ape_pct": 43.828466074217,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 75.1
+      },
+      "xgboost": {
+        "random_split": {
+          "mae_eur": 2868984.96716881,
+          "rmse_eur": 6799549.295930104,
+          "r2_eur": 0.8047854015654345,
+          "r2_log": 0.8620547017820389,
+          "median_ape_pct": 37.588848000000006,
+          "n": 1045,
+          "by_position": {
+            "Attack": {
+              "mae_eur": 3325130.6786901597,
+              "n": 282
+            },
+            "Defender": {
+              "mae_eur": 2427683.107724016,
+              "n": 362
+            },
+            "Goalkeeper": {
+              "mae_eur": 1471823.9080384036,
+              "n": 83
+            },
+            "Midfield": {
+              "mae_eur": 3331508.710495283,
+              "n": 318
+            }
+          },
+          "by_league": {
+            "Bundesliga": {
+              "mae_eur": 4093569.717857143,
+              "n": 70
+            },
+            "Eredivisie": {
+              "mae_eur": 1641277.153145032,
+              "n": 78
+            },
+            "Jupiler Pro League": {
+              "mae_eur": 1127506.673611111,
+              "n": 81
+            },
+            "LaLiga": {
+              "mae_eur": 3597035.0921103396,
+              "n": 81
+            },
+            "Liga Portugal": {
+              "mae_eur": 2709676.044487847,
+              "n": 72
+            },
+            "Ligue 1": {
+              "mae_eur": 6928986.46381579,
+              "n": 76
+            },
+            "Premier League": {
+              "mae_eur": 7251265.067866161,
+              "n": 99
+            },
+            "Russian Premier Liga": {
+              "mae_eur": 1235477.8892045454,
+              "n": 77
+            },
+            "Scottish Premiership": {
+              "mae_eur": 803098.5534620098,
+              "n": 51
+            },
+            "Serie A": {
+              "mae_eur": 4364777.267013889,
+              "n": 90
+            },
+            "Super League 1": {
+              "mae_eur": 615229.5953917572,
+              "n": 69
+            },
+            "Superliga": {
+              "mae_eur": 689244.0935905612,
+              "n": 49
+            },
+            "Süper Lig": {
+              "mae_eur": 1518312.7416666667,
+              "n": 75
+            },
+            "Ukrainian Premier League": {
+              "mae_eur": 548571.2374188312,
+              "n": 77
+            }
+          }
+        },
+        "cv5": {
+          "r2_log": {
+            "mean": 0.859707603502506,
+            "std": 0.0038791767413797764
+          },
+          "r2_eur": {
+            "mean": 0.7957084040308658,
+            "std": 0.02057665338934711
+          },
+          "mae_eur": {
+            "mean": 2876001.5583399585,
+            "std": 186537.3157567
+          },
+          "rmse_eur": {
+            "mean": 6567644.992266556,
+            "std": 573726.3053841846
+          },
+          "median_ape_pct": {
+            "mean": 36.52002136956522,
+            "std": 1.1459458878795
+          }
+        },
+        "temporal": {
+          "mae_eur": 3350354.380373899,
+          "rmse_eur": 7809423.113824507,
+          "r2_eur": 0.713313489096934,
+          "r2_log": 0.8241258158104153,
+          "median_ape_pct": 40.76085972222222,
+          "n": 5222,
+          "train_seasons": [
+            2016,
+            2024
+          ],
+          "test_season": 2025,
+          "n_train": 43323
+        },
+        "fit_seconds_total": 13.5,
+        "oof_all_train": {
+          "mae_eur": 2875978.1262335135,
+          "rmse_eur": 6592553.282633612,
+          "r2_eur": 0.7956961036809469,
+          "r2_log": 0.8599818533791999,
+          "median_ape_pct": 36.47902222222223,
+          "n": 5222
+        }
+      }
+    },
+    "naive_prev_value": {
+      "random_split": {
+        "mae_eur": 2544452.4495677236,
+        "rmse_eur": 5968589.984451738,
+        "r2_eur": 0.850060223653623,
+        "r2_log": 0.8325448141126343,
+        "median_ape_pct": 31.818181818181817,
+        "n": 1041
+      },
+      "note": "prediction = previous market value (>= 182 days before snapshot); rows with history only"
+    }
+  },
+  "feature_importance_gain": {
+    "full": {
+      "log_prev_value": 0.5213059112830501,
+      "log_peak_value": 0.1083376418923345,
+      "league_strength": 0.04953400771833272,
+      "fc_potential": 0.047013138529938915,
+      "age": 0.0436676192117197,
+      "age_sq": 0.03312273895391381,
+      "sub_position": 0.023365394488824052,
+      "has_prev_value": 0.02302009763292135,
+      "contract_months_left": 0.022195085661459047,
+      "minutes": 0.01927719959127746,
+      "appearances": 0.01896377790711647,
+      "goals": 0.009638574531920838,
+      "fc_matched": 0.00957586672427976,
+      "fc_overall": 0.00957193617875104,
+      "position": 0.008930678433194377,
+      "assists": 0.006866296307285787,
+      "foot": 0.005956710882217209,
+      "minutes_share": 0.005397057899674918,
+      "minutes_per_app": 0.0040769858545193875,
+      "ga_per90": 0.0038439961060175907,
+      "international_caps": 0.0038228267403418617,
+      "goals_per90": 0.0030511322155721225,
+      "assists_per90": 0.0024643363223805733,
+      "fc_dribbling": 0.0024313176617947858,
+      "fc_defending": 0.0024086365478387796,
+      "fc_shooting": 0.0023452875714863766,
+      "height_cm": 0.002082499063991986,
+      "fc_physic": 0.002079685011802338,
+      "fc_passing": 0.0020787685908097925,
+      "yellow_cards": 0.0018799624862720344,
+      "fc_pace": 0.001694831998960292,
+      "red_cards": 0.0
+    },
+    "stats_only": {
+      "league_strength": 0.24173442728246772,
+      "fc_potential": 0.12844235314307928,
+      "appearances": 0.09079495986176746,
+      "sub_position": 0.0747546819594832,
+      "age": 0.05089667893910259,
+      "contract_months_left": 0.04928914503457146,
+      "age_sq": 0.04480269562596921,
+      "minutes": 0.034631586583781106,
+      "assists": 0.03264411184112873,
+      "foot": 0.030440253338588796,
+      "fc_overall": 0.028198676919448457,
+      "goals": 0.0248851923404512,
+      "fc_matched": 0.02472692096765976,
+      "international_caps": 0.022040955788734176,
+      "position": 0.01736783703106231,
+      "ga_per90": 0.012356910090046372,
+      "fc_dribbling": 0.010155431068950808,
+      "minutes_share": 0.010024404069685525,
+      "red_cards": 0.009528850974874195,
+      "goals_per90": 0.009004964586532856,
+      "minutes_per_app": 0.007676910212887348,
+      "fc_defending": 0.007384188154847439,
+      "fc_shooting": 0.005914746293057014,
+      "assists_per90": 0.005890255717226554,
+      "fc_physic": 0.005478048312028317,
+      "fc_passing": 0.005434602316234091,
+      "height_cm": 0.005402555108042182,
+      "yellow_cards": 0.005202268634337614,
+      "fc_pace": 0.004895387803954218
+    }
+  },
+  "train_seconds": 206.4
+}

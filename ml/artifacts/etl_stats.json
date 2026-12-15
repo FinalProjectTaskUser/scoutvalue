@@ -1,0 +1,48 @@
+{
+  "valuations_raw": 656301,
+  "valuations_clean": 656300,
+  "valuations_date_range": [
+    "2000-01-20",
+    "2026-06-12"
+  ],
+  "appearances_raw": 1894350,
+  "appearances_clean": 1894347,
+  "max_season": 2025,
+  "snapshots_covered_leagues": 132958,
+  "snapshots_dropped_wrong_division": 34686,
+  "snapshots_dropped_invalid": 183,
+  "entity_resolution": {
+    "tm_players_considered": 26841,
+    "fc_players": 53111,
+    "matched_total": 18370,
+    "by_method": {
+      "exact": 11021,
+      "dob_fuzzy": 7231,
+      "year_fuzzy": 118
+    }
+  },
+  "panel_rows": 98089,
+  "panel_rows_by_season": {
+    "2016": 10308,
+    "2017": 10043,
+    "2018": 10849,
+    "2019": 10813,
+    "2020": 12476,
+    "2021": 11474,
+    "2022": 11512,
+    "2023": 8190,
+    "2024": 5910,
+    "2025": 6514
+  },
+  "app_dropped_stale_season": 12623,
+  "app_players": 6514,
+  "app_players_train_eligible": 5222,
+  "app_players_by_season": {
+    "2025": 6514
+  },
+  "fc_match_rate_app": 0.6453791832975131,
+  "fc_attr_rate_app": 0.5993245317777095,
+  "fc_attr_rate_panel": 0.6254320056275423,
+  "valuation_history_rows": 120934,
+  "etl_seconds": 12.1
+}

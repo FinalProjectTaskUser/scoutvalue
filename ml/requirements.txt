@@ -1,0 +1,14 @@
+# ScoutValue data/ML pipeline — versions the pipeline was run and tested with (Python 3.13).
+# scikit-learn / xgboost must match backend/requirements.txt so the pickled pipelines load.
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==26.0.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+joblib==1.6.0
+rapidfuzz==3.14.7
+unidecode==1.4.0
+matplotlib==3.11.2
+fonttools==4.67.0
+pytest==9.1.1
